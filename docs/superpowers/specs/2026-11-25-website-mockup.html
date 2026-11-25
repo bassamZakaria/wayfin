@@ -1,0 +1,162 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#0E6B78;--brand-d:#0A4F59;--foam:#E3F3F4;--sand:#F4A259;--sand-soft:#FDF1E4;--ink:#14212B;--muted:#5B6B76;--canvas:#F5F7F8;--line:#E3E8EB;--ok:#1F8A4C;--bad:#C2410C}
+.wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;font-family:'Readex Pro',system-ui,sans-serif}
+.cap{font:500 13px/1.4 'Readex Pro',sans-serif;color:var(--muted-foreground,#888);margin:0 0 8px}
+.phone{background:var(--canvas);color:var(--ink);border-radius:32px;border:8px solid #1d2a33;overflow:hidden;height:640px;position:relative}
+.desk{grid-column:1/-1;background:var(--canvas);color:var(--ink);border-radius:14px;border:1px solid #cfd7dc;overflow:hidden}
+.bar{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:11px;color:var(--ink)}
+.pad{padding:8px 16px}
+h1{font-weight:600;font-size:26px;line-height:1.25;margin:4px 0 12px}
+.hello{font-size:13px;color:var(--muted)}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:12px 16px;font-size:14px;color:var(--muted);box-shadow:0 2px 8px rgba(14,107,120,.08)}
+.search svg{flex:none}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px;font-weight:600;font-size:16px}
+.sec a{font-size:12px;font-weight:500;color:var(--brand);text-decoration:none}
+.dest{position:relative;height:250px;border-radius:22px;overflow:hidden;background:#9bb center/cover}
+.dest .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,79,89,.85),rgba(10,79,89,0) 60%)}
+.dest .txt{position:absolute;inset-inline:16px;bottom:14px;color:#fff}
+.dest b{font-size:24px;font-weight:600;display:block}
+.chip{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--brand);color:#fff;border-radius:999px;padding:10px 18px;font:500 14px 'Readex Pro';border:0}
+.btn.ghost{background:#fff;color:var(--brand)}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:8px}.dots i{width:6px;height:6px;border-radius:50%;background:#c6d2d7}.dots i.on{width:16px;border-radius:3px;background:var(--brand)}
+.tabs{position:absolute;bottom:12px;inset-inline:16px;background:#fff;border-radius:999px;display:flex;justify-content:space-around;padding:10px 0;font-size:11px;color:var(--muted);box-shadow:0 6px 20px rgba(20,33,43,.12)}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:2px}.tabs .on{color:var(--brand);font-weight:600}
+.pill{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 12px;border:1px solid var(--line);font-size:12px}
+.pill div{flex:1}.pill b{display:block;font-size:13px}
+.ic{width:30px;height:30px;border-radius:50%;background:var(--foam);display:grid;place-items:center;flex:none}
+.toggle{display:flex;align-items:center;justify-content:space-between;background:var(--foam);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:12px}
+.toggle b{font-size:13px;display:block;color:var(--brand-d)}
+.sw{width:36px;height:20px;border-radius:999px;background:var(--brand);position:relative;flex:none}.sw::after{content:"";position:absolute;top:3px;inset-inline-end:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.card{background:#fff;border-radius:22px;overflow:hidden;margin-bottom:12px;border:1px solid var(--line)}
+.card .img{height:118px;background:#9bb center/cover;position:relative}
+.badge{position:absolute;top:10px;inset-inline-start:10px;background:var(--sand);color:var(--ink);font-size:11px;font-weight:600;border-radius:999px;padding:3px 10px}
+.body{display:flex}
+.main{flex:1;padding:10px 12px}
+.main b{font-size:14px;font-weight:600}
+.stars{color:#E9A23B;font-size:11px;letter-spacing:1px}
+.room{font-size:11px;color:var(--muted);margin:3px 0 6px;direction:ltr;text-align:start}
+.ref{display:inline-block;font-size:10.5px;border-radius:6px;padding:2px 7px;font-weight:500}
+.ref.ok{background:#E6F4EC;color:var(--ok)}.ref.no{background:#FBEAE3;color:var(--bad)}
+.stub{width:104px;flex:none;background:var(--sand-soft);border-inline-start:2px dashed #E9C9A3;padding:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative}
+.stub::before,.stub::after{content:"";position:absolute;inset-inline-start:-9px;width:16px;height:16px;border-radius:50%;background:var(--canvas)}
+.stub::before{top:-8px}.stub::after{bottom:-8px}
+.stub s{font-size:11px;color:var(--muted)}
+.stub .mp{font-size:19px;font-weight:700;color:var(--brand-d);line-height:1.1}
+.stub small{font-size:9.5px;color:var(--muted)}
+.lock{font-size:12px;font-weight:600;color:var(--brand);display:flex;align-items:center;gap:4px;margin-top:2px}
+.hero{height:220px;background:#9bb center/cover;position:relative}
+.back{position:absolute;top:12px;inset-inline-start:12px;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.flip{transform:scaleX(var(--flip,1))}
+[dir=rtl] .flip{--flip:-1}
+.ticket{display:flex;background:#fff;border-radius:22px;overflow:hidden;border:1px solid var(--line);margin:12px 0}
+.ticket .main{padding:12px}
+.ticket .main .k{font-size:11px;color:var(--muted)}
+.ticket .main .v{font-size:22px;font-weight:700;color:var(--ok)}
+.am{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:10.5px;text-align:center;color:var(--muted)}
+.am span{background:#fff;border-radius:14px;padding:8px 2px;border:1px solid var(--line)}
+.am span i{display:block;font-style:normal;font-size:16px;margin-bottom:2px}
+.foot{position:absolute;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.foot s{font-size:12px;color:var(--muted)}.foot b{font-size:18px;display:block}
+.finn{display:flex;gap:8px;align-items:flex-end;margin:10px 0}
+.bubble{background:#fff;border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:12.5px;border:1px solid var(--line)}
+[dir=rtl] .bubble{border-radius:14px 14px 4px 14px}
+/* desktop */
+.dnav{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;font-size:14px}
+.dnav .links{display:flex;gap:22px;color:var(--muted)}.dnav .logo{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--brand-d);font-size:18px}
+.dhero{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;padding:10px 28px 28px;align-items:center}
+.dhero h1{font-size:40px;margin:0 0 10px}
+.dhero p{color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 18px;max-width:46ch}
+.sbox{background:#fff;border-radius:22px;border:1px solid var(--line);display:grid;grid-template-columns:1fr 1.2fr 1fr auto;align-items:center;box-shadow:0 6px 24px rgba(14,107,120,.10)}
+.sbox div{white-space:nowrap;padding:12px 14px;border-inline-end:1px solid var(--line);font-size:12px;color:var(--muted)}.sbox div b{display:block;color:var(--ink);font-size:14px;font-weight:500}
+.sbox .btn{margin:8px;border-radius:16px}
+.dimg{height:300px;border-radius:22px;background:#9bb center/cover;position:relative}
+.dimg .ticket{position:absolute;bottom:-18px;inset-inline-start:-24px;width:290px;box-shadow:0 10px 30px rgba(20,33,43,.15);margin:0}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:12px}.lang span{padding:4px 10px}.lang .on{background:var(--brand);color:#fff}
+</style></head><body>
+<div class="wrap">
+
+<div><p class="cap">1 · Home, phone, Arabic (RTL)</p>
+<div class="phone" dir="rtl" lang="ar">
+ <div class="bar"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="pad">
+  <div class="hello">أهلاً، بسام</div>
+  <h1>رايح فين المرة دي؟</h1>
+  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E6B78" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>ابحث عن مدينة أو فندق</div>
+  <div class="sec">وجهات رائجة <a href="#">عرض الكل</a></div>
+  <div class="dest" style="background-image:url(https://picsum.photos/seed/istanbul-bosphorus/700/500)"><div class="shade"></div>
+   <div class="txt"><span class="chip">🇹🇷 تركيا</span><b>إسطنبول</b><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px"><span>الأعضاء بيوفروا لحد ٤٤٪</span><span class="btn ghost" style="padding:7px 14px;font-size:12px">استكشف</span></div></div></div>
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+ </div>
+ <div class="tabs"><span class="on">⌂<br>الرئيسية</span><span>✈<br>رحلاتي</span><span>☺<br>حسابي</span></div>
+</div></div>
+
+<div><p class="cap">2 · Results, guest, Arabic — member price as a ticket stub</p>
+<div class="phone" dir="rtl" lang="ar">
+ <div class="bar"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="pad">
+  <div class="pill"><span class="ic flip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0E6B78" stroke-width="2.5"><path d="M15 18l-6-6 6-6" transform="rotate(180 12 12)"/></svg></span><div><b>إسطنبول</b>10–18 ديسمبر · 2 بالغين · غرفة</div><span class="ic">⚲</span></div>
+  <div class="toggle"><div><b>وضع التأشيرة</b>غرف بإلغاء مجاني فقط، وتأكيد حجز للسفارة</div><span class="sw"></span></div>
+  <div class="card"><div class="img" style="background-image:url(https://picsum.photos/seed/sultanahmet-hotel/700/400)"><span class="badge">الأعضاء يوفّرون 18٪</span></div>
+   <div class="body"><div class="main"><b>فندق قصر ماجناورا</b><div class="stars">★★★★</div><div class="room">Standard Double Room (Refundable)</div><span class="ref ok">إلغاء مجاني</span></div>
+   <div class="stub"><s>$886</s><div class="lock">🔒 اكشف السعر</div><small>الإجمالي شامل الضرائب</small></div></div></div>
+  <div class="card"><div class="img" style="background-image:url(https://picsum.photos/seed/galata-boutique/700/400)"><span class="badge">الأعضاء يوفّرون 9٪</span></div>
+   <div class="body"><div class="main"><b>جالاتا بوتيك</b><div class="stars">★★★</div><div class="room">Twin Room - 2 Twin Beds (Refundable)</div><span class="ref ok">إلغاء مجاني</span></div>
+   <div class="stub"><s>$412</s><div class="lock">🔒 اكشف السعر</div><small>الإجمالي شامل الضرائب</small></div></div></div>
+ </div>
+</div></div>
+
+<div><p class="cap">3 · Hotel, member, Arabic — same stub, sticky total</p>
+<div class="phone" dir="rtl" lang="ar">
+ <div class="hero" style="background-image:url(https://picsum.photos/seed/sultanahmet-hotel/700/500)"><span class="back flip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14212B" stroke-width="2.5"><path d="M15 18l-6-6 6-6" transform="rotate(180 12 12)"/></svg></span></div>
+ <div class="pad">
+  <b style="font-size:18px">فندق قصر ماجناورا</b> <span class="stars">★★★★</span>
+  <div class="hello" style="direction:ltr;text-align:start">Alemdar Mah. Ticarethane Sk. 10, Istanbul</div>
+  <div class="ticket"><div class="main"><div class="k">سعر أعضاء Wayfin · 8 ليالي</div><div class="v">وفّرت <bdi>$161</bdi></div><span class="ref ok">إلغاء مجاني حتى 3 ديسمبر</span></div>
+   <div class="stub"><s>$886</s><div class="mp">$725</div><small>خصم 18٪</small></div></div>
+  <div class="am"><span><i>♨</i>سبا</span><span><i>📶</i>واي فاي</span><span><i>☕</i>شاي وقهوة</span><span><i>🔐</i>خزنة</span></div>
+  <div class="finn"><svg width="38" height="30" viewBox="0 0 120 96"><path d="M14 58c0-22 20-38 46-38s44 14 44 34c0 18-16 30-40 30H34C22 84 14 74 14 58z" fill="#0E6B78"/><path d="M24 66c8 8 22 12 38 12s28-4 36-12c-6 10-20 16-36 16S30 76 24 66z" fill="#E3F3F4"/><circle cx="44" cy="50" r="5" fill="#fff"/><circle cx="45" cy="51" r="2.5" fill="#14212B"/></svg><div class="bubble">محتاج مساعدة؟ كلّم حد من فريقنا على واتساب.</div></div>
+ </div>
+ <div class="foot"><div><s>$886</s><b>$725</b></div><span class="btn">احجز الآن</span></div>
+</div></div>
+
+<div><p class="cap">4 · Search wizard sheet, Arabic — Finn guides each step</p>
+<div class="phone" dir="rtl" lang="ar" style="background:#6d7a82">
+ <div style="position:absolute;inset-inline:0;bottom:0;top:70px;background:var(--canvas);border-radius:22px 22px 0 0;padding:14px 16px">
+  <div style="width:40px;height:4px;border-radius:2px;background:#c6d2d7;margin:0 auto 10px"></div>
+  <div class="finn"><svg width="38" height="30" viewBox="0 0 120 96"><path d="M14 58c0-22 20-38 46-38s44 14 44 34c0 18-16 30-40 30H34C22 84 14 74 14 58z" fill="#0E6B78"/><path d="M24 66c8 8 22 12 38 12s28-4 36-12c-6 10-20 16-36 16S30 76 24 66z" fill="#E3F3F4"/><circle cx="44" cy="50" r="5" fill="#fff"/><circle cx="45" cy="51" r="2.5" fill="#14212B"/></svg><div class="bubble">هنسافر إمتى؟ اختار يوم الوصول ويوم المغادرة.</div></div>
+  <div class="pill" style="border-radius:14px"><div><b>إلى</b>🇹🇷 إسطنبول</div></div>
+  <div style="background:#fff;border-radius:14px;border:1px solid var(--line);padding:12px;margin:10px 0">
+   <b style="font-size:13px">ديسمبر 2026</b>
+   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;margin-top:8px;color:var(--muted)">
+    <span>س</span><span>ح</span><span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span>
+    <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span style="background:var(--brand);color:#fff;border-radius:50%;padding:4px 0">10</span><span style="background:var(--foam)">11</span>
+    <span style="background:var(--foam)">12</span><span style="background:var(--foam)">13</span><span style="background:var(--foam)">14</span><span style="background:var(--foam)">15</span><span style="background:var(--foam)">16</span><span style="background:var(--foam)">17</span><span style="background:var(--brand);color:#fff;border-radius:50%;padding:4px 0">18</span>
+    <span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span>
+   </div>
+   <div style="font-size:12px;margin-top:8px;color:var(--brand-d)">10 إلى 18 ديسمبر · 8 ليالي</div>
+  </div>
+  <div class="pill" style="border-radius:14px"><div><b>المسافرين</b>2 بالغين · غرفة واحدة</div></div>
+  <div style="position:absolute;bottom:16px;inset-inline:16px;display:flex;justify-content:space-between;align-items:center"><span style="color:var(--brand);font-size:14px">مسح</span><span class="btn">التالي</span></div>
+ </div>
+</div></div>
+
+<div class="desk" dir="ltr" lang="en">
+ <p class="cap" style="padding:10px 28px 0">5 · Desktop home, English (LTR) — same system, wider</p>
+ <div class="dnav"><span class="logo"><svg width="32" height="26" viewBox="0 0 120 96"><path d="M14 58c0-22 20-38 46-38s44 14 44 34c0 18-16 30-40 30H34C22 84 14 74 14 58z" fill="#0E6B78"/><path d="M24 66c8 8 22 12 38 12s28-4 36-12c-6 10-20 16-36 16S30 76 24 66z" fill="#E3F3F4"/><circle cx="44" cy="50" r="5" fill="#fff"/><circle cx="45" cy="51" r="2.5" fill="#14212B"/></svg>Wayfin</span>
+  <span class="links"><span>My trips</span><span>Membership</span><span>Support</span><span class="lang"><span>عربي</span><span class="on">EN</span></span></span></div>
+ <div class="dhero"><div>
+  <h1>Where to this time?</h1>
+  <p>Member prices on hotels abroad, free cancellation for visa appointments, and a real person on WhatsApp when you need one.</p>
+  <div class="sbox"><div><b>Istanbul</b>Turkey</div><div><b>Dec 10 – 18</b>8 nights</div><div><b>2 adults</b>1 room</div><span class="btn">Search</span></div>
+ </div>
+ <div class="dimg" style="background-image:url(https://picsum.photos/seed/istanbul-bosphorus/900/600)">
+  <div class="ticket"><div class="main"><div class="k">Member price · 8 nights</div><div class="v" style="font-size:18px">You save $161</div><span class="ref ok">Free cancellation</span></div><div class="stub"><s>$886</s><div class="mp">$725</div><small>18% off</small></div></div>
+ </div></div>
+</div>
+
+</div>
+</body></html>

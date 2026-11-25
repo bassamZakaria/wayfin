@@ -10,6 +10,8 @@ Status: scaffold done 25 Nov 2026. Everything below builds on it.
 - [x] Visa-ready mode (refundable only) + printable embassy confirmation on web
 - [x] CI, Firestore rules, seed script
 
+## Now: website phase — see docs/superpowers/specs/2026-11-25-website-design.md (MUI, Arabic RTL, supplier connector). Admin (packages, users) is phase 2, mobile (React Native Paper) phase 3.
+
 ## Next (in order)
 1. [ ] Deploy web + admin to Vercel in mock mode; record the demo (docs/VIDEO.md)
 2. [ ] Persist session (plan, quiz) and mock bookings to localStorage / AsyncStorage so demos survive reloads
