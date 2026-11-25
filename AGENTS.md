@@ -1,6 +1,6 @@
 # Agent guide (Claude Code / T3 Code / Codex)
 
-Read README.md, docs/SPEC.md and docs/ROADMAP.md first. Pick the next unchecked item in ROADMAP.md.
+Read README.md, docs/FINDINGS.md (decisions still open!), docs/SPEC.md and docs/ROADMAP.md first. Pick the next unchecked item in ROADMAP.md.
 
 ## Rules
 - pnpm only. Node 22. Run `pnpm typecheck && pnpm test` before every commit; `pnpm build` before a PR.
