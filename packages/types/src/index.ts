@@ -44,9 +44,9 @@ export const Hotel = z.object({
 export type Hotel = z.infer<typeof Hotel>;
 
 export const Travellers = z.object({
-  adults: z.number().int().min(1),
-  children: z.number().int().min(0),
-  rooms: z.number().int().min(1),
+  adults: z.number().int().min(1).max(9),
+  children: z.number().int().min(0).max(6),
+  rooms: z.number().int().min(1).max(5),
 });
 export type Travellers = z.infer<typeof Travellers>;
 
@@ -78,10 +78,15 @@ export type RateOffer = z.infer<typeof RateOffer>;
 
 export type StayOffer = { hotel: HotelContent; nights: number; best: RateOffer; rates: RateOffer[] };
 
-export const StaySearch = SearchQuery.extend({ locale: z.enum(Locale) }).refine((q) => q.checkOut > q.checkIn, {
-  message: "checkOut must be after checkIn",
-  path: ["checkOut"],
-});
+const DAY_MS = 86_400_000;
+export const MAX_STAY_NIGHTS = 30;
+const EARLIEST_YEAR = "2020";
+const LATEST_YEAR = "2100";
+const nights = (q: { checkIn: string; checkOut: string }) => (Date.parse(q.checkOut) - Date.parse(q.checkIn)) / DAY_MS;
+
+export const StaySearch = SearchQuery.extend({ locale: z.enum(Locale) })
+  .refine((q) => q.checkIn.slice(0, 4) >= EARLIEST_YEAR && q.checkOut.slice(0, 4) <= LATEST_YEAR, { message: "Dates are out of range", path: ["checkIn"] })
+  .refine((q) => nights(q) >= 1 && nights(q) <= MAX_STAY_NIGHTS, { message: `Stays must be 1 to ${MAX_STAY_NIGHTS} nights`, path: ["checkOut"] });
 export type StaySearch = z.infer<typeof StaySearch>;
 
 export type PrebookResult = { offerId: string; prebookId: string; total: number; priceChanged: boolean; cancellationChanged: boolean };
@@ -193,5 +198,16 @@ export type OnboardingContent = {
   styles: Option<z.infer<typeof HotelStyle>>[];
   reviews: ReviewView[];
   nationalities: Option<string>[];
-  personas: Record<"explorer" | "regular" | "occasional", string>;
+  personas: Record<PersonaId, string>;
 };
+
+export enum PlaceKind { City = "city", Hotel = "hotel" }
+export type Place = { id: string; kind: PlaceKind; label: string; sublabel: string; countryCode: string; destinationId: string };
+
+export enum SupplierErrorCode { OfferExpired = "offer-expired", BadResponse = "bad-response", Unavailable = "unavailable" }
+export const ApiError = z.object({ message: z.string(), code: z.string().optional() });
+
+export enum PersonaId { Explorer = "explorer", Regular = "regular", Occasional = "occasional" }
+
+export const AccountSnapshot = z.object({ bookings: z.array(Booking), profiles: z.array(UserProfile) });
+export type AccountSnapshot = z.infer<typeof AccountSnapshot>;

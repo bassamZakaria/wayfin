@@ -4,7 +4,7 @@ import { Alert, Box, Button, Chip, Grid, Paper, Skeleton, Stack, Typography } fr
 import { Print } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { localeTag } from "@wayfin/core";
+import { formatIsoDate } from "@wayfin/core";
 import { useBookingsQuery } from "@wayfin/api";
 import { asLocale } from "@/i18n/routing";
 import { supportWhatsApp } from "@/lib/backend";
@@ -20,7 +20,7 @@ export const Voucher = ({ id }: { id: string }) => {
   const { user, ready } = useAuth();
   const { data, isLoading } = useBookingsQuery(user ? user.uid : skipToken);
   const booking = data?.find((b) => b.id === id);
-  const fmt = (iso: string) => new Intl.DateTimeFormat(localeTag(locale), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const fmt = (iso: string) => formatIsoDate(iso, locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   if (!ready || isLoading) return <Skeleton variant="rounded" height={320} />;
   if (!booking) return <Alert severity="warning">{t("common.notFound")}</Alert>;
@@ -44,7 +44,7 @@ export const Voucher = ({ id }: { id: string }) => {
           <Box>
             <Typography variant="overline" color="text.secondary">{t("trip.embassy")}</Typography>
             <Typography variant="h2">{booking.hotelName ?? booking.hotelId}</Typography>
-            {booking.roomName && <Typography variant="body2" dir="ltr" sx={{ textAlign: "start" }}>{booking.roomName}</Typography>}
+            {booking.roomName && <Typography variant="body2"><bdi>{booking.roomName}</bdi></Typography>}
           </Box>
           <Chip label={t(`trip.${statusKey(booking.status)}`)} color={booking.status === "confirmed" ? "success" : "default"} />
         </Stack>

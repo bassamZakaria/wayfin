@@ -14,11 +14,11 @@ describe("Results", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("offers a retry when hotels fail to load, and the retry fetches again", async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ message: "down" }), { status: 502 }));
-    vi.stubGlobal("fetch", fetchMock);
+    const stays = vi.fn(async () => new Response(JSON.stringify({ message: "down" }), { status: 502 }));
+    vi.stubGlobal("fetch", vi.fn(async (req: Request) => (req.url.endsWith("/api/stays") ? stays() : new Response("[]", { headers: { "content-type": "application/json" } }))));
     renderWithProviders(<Results />);
     await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(stays).toHaveBeenCalledTimes(2);
   });
   it("asks to change the search when the dates are impossible", async () => {
     currentParams = new URLSearchParams("dest=ist&in=2027-03-14&out=2027-03-10");

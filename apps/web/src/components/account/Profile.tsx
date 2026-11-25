@@ -3,7 +3,7 @@
 import { Avatar, Box, Button, Divider, List, ListItemButton, ListItemText, ListSubheader, Paper, Stack, Typography } from "@mui/material";
 import { useLocale, useTranslations } from "next-intl";
 import { Locale, PageSlug, Plan } from "@wayfin/types";
-import { useAppSelector } from "@wayfin/api";
+import { useAppSelector, useSetMemberSessionMutation } from "@wayfin/api";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ButtonLink } from "../links";
 import { useAuth } from "../Providers";
@@ -17,6 +17,12 @@ export const Profile = () => {
   const { user, client, ready } = useAuth();
   const router = useRouter();
   const plan = useAppSelector((s) => s.session.plan);
+  const [setSession] = useSetMemberSessionMutation();
+  const signOut = async () => {
+    await setSession(Plan.enum.free);
+    await client.signOut();
+    router.push("/");
+  };
   const other = useLocale() === Locale.Ar ? Locale.En : Locale.Ar;
   const name = user?.displayName ?? user?.email ?? t("profile.guest");
 
@@ -51,7 +57,7 @@ export const Profile = () => {
         </Paper>
       ))}
       {ready && (user && !user.isAnonymous ? (
-        <Button color="error" variant="outlined" onClick={() => { void client.signOut().then(() => router.push("/")); }}>{t("profile.signOut")}</Button>
+        <Button color="error" variant="outlined" onClick={() => void signOut()}>{t("profile.signOut")}</Button>
       ) : (
         <ButtonLink href="/welcome?next=/profile" variant="contained">{t("profile.signIn")}</ButtonLink>
       ))}

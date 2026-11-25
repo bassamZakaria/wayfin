@@ -4,7 +4,8 @@ import { Alert, Box, Card, CardActionArea, Chip, Skeleton, Stack, Tab, Tabs, Typ
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { localeTag } from "@wayfin/core";
+import { formatIsoDate } from "@wayfin/core";
+import { localToday } from "@/lib/today";
 import { useBookingsQuery } from "@wayfin/api";
 import type { Booking } from "@wayfin/types";
 import { Link } from "@/i18n/navigation";
@@ -18,14 +19,14 @@ enum TripTab { Upcoming = "upcoming", Past = "past" }
 
 export const statusKey = (s: Booking["status"]) => ({ confirmed: "statusConfirmed", cancelled: "statusCancelled", refunded: "statusRefunded" } as const)[s];
 
-export const TripsList = ({ today = new Date().toISOString().slice(0, 10) }: { today?: string }) => {
+export const TripsList = ({ today = localToday() }: { today?: string }) => {
   const t = useTranslations();
   const money = useMoney();
   const locale = asLocale(useLocale());
   const { user, ready } = useAuth();
   const [tab, setTab] = useState(TripTab.Upcoming);
   const { data, isLoading, isError, refetch } = useBookingsQuery(user ? user.uid : skipToken);
-  const fmt = (iso: string) => new Intl.DateTimeFormat(localeTag(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const fmt = (iso: string) => formatIsoDate(iso, locale, { day: "numeric", month: "short", year: "numeric" });
 
   if (ready && !user) {
     return (

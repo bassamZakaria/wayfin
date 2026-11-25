@@ -1,5 +1,5 @@
 import type { HotelContent, Locale, PrebookResult, StayOffer, StaySearch } from "@wayfin/types";
-import type { Place } from "@wayfin/seed";
+import type { Place } from "@wayfin/types";
 
 export interface HotelSupplier {
   suggestPlaces(text: string, locale: Locale): Promise<Place[]>;

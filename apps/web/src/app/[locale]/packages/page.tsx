@@ -2,14 +2,14 @@ import { Grid, Typography } from "@mui/material";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getContent } from "@wayfin/backend";
 import { PackageCard } from "@/components/PackageCard";
-import { asLocale, routing } from "@/i18n/routing";
+import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string }> };
 export const revalidate = 3600;
 
 export const generateMetadata = async ({ params }: Props) => {
   const t = await getTranslations({ locale: asLocale((await params).locale), namespace: "packages" });
-  return { title: t("title"), description: t("intro"), alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/packages`])) } };
+  return { title: t("title"), description: t("intro"), alternates: { languages: localeAlternates(`/packages`) } };
 };
 
 export default async function PackagesPage({ params }: Props) {

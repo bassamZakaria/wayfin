@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Typography } from "@mui/material";
 import { getContent, getSupplier } from "@wayfin/backend";
 import { HotelDetail } from "@/components/hotel/HotelDetail";
-import { asLocale, routing } from "@/i18n/routing";
+import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 
@@ -28,7 +28,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
     title: hotel.name,
     description: hotel.about.slice(0, 155),
     openGraph: { images: hotel.images.slice(0, 1) },
-    alternates: { canonical: `/${locale}/hotels/${id}`, languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/hotels/${id}`])) },
+    alternates: { canonical: `/${locale}/hotels/${id}`, languages: localeAlternates(`/hotels/${id}`) },
   };
 };
 

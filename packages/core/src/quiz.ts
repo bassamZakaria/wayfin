@@ -1,6 +1,6 @@
-import type { QuizAnswers } from "@wayfin/types";
+import { PersonaId, type QuizAnswers } from "@wayfin/types";
 
-export type Persona = { id: "explorer" | "regular" | "occasional"; title: string; percentile: number };
+export type Persona = { id: PersonaId; title: string; percentile: number };
 
 const TRIPS_PER_YEAR: Record<NonNullable<QuizAnswers["frequency"]>, number> = {
   "yearly-or-less": 1, "2-3": 2.5, "4-6": 5, "6-plus": 8, monthly: 12, "more-than-monthly": 18,
@@ -15,9 +15,9 @@ export const travelPercentile = (frequency: NonNullable<QuizAnswers["frequency"]
 export const personaFor = (a: QuizAnswers): Persona | null => {
   if (!a.frequency) return null;
   const percentile = travelPercentile(a.frequency);
-  if (percentile >= 80) return { id: "explorer", title: "The Explorer", percentile };
-  if (percentile >= 40) return { id: "regular", title: "The Regular", percentile };
-  return { id: "occasional", title: "The Weekender", percentile };
+  if (percentile >= 80) return { id: PersonaId.Explorer, title: "The Explorer", percentile };
+  if (percentile >= 40) return { id: PersonaId.Regular, title: "The Regular", percentile };
+  return { id: PersonaId.Occasional, title: "The Weekender", percentile };
 };
 
 /** Indicative yearly member saving by stay pattern, in USD cents (quiz step 4). */

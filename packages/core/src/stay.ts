@@ -1,4 +1,4 @@
-import { Locale, type Filters, type Hotel, type RateOffer, type StayOffer, type StaySearch } from "@wayfin/types";
+import { CurrencyCode, Locale, type Filters, type Hotel, type RateOffer, type StayOffer, type StaySearch } from "@wayfin/types";
 import { nightsBetween } from "./dates";
 import { savingPercent } from "./pricing";
 
@@ -50,7 +50,7 @@ export const stayFromHotel = (h: Hotel, q: StaySearch): StayOffer | null => {
   const rates = h.rooms
     .filter((r) => r.maxGuests * q.travellers.rooms >= party)
     .map((r): RateOffer => ({
-      offerId: r.id, roomName: r.name, refundable: r.refundable, currency: "USD",
+      offerId: r.id, roomName: r.name, refundable: r.refundable, currency: CurrencyCode.enum.USD,
       publicTotal: r.publicNightly * nights * q.travellers.rooms,
       memberTotal: r.memberNightly * nights * q.travellers.rooms,
     }));
@@ -59,3 +59,12 @@ export const stayFromHotel = (h: Hotel, q: StaySearch): StayOffer | null => {
   const { rooms: _rooms, ...hotel } = h;
   return { hotel, nights, best, rates };
 };
+
+export const forGuests = (o: StayOffer): StayOffer => {
+  const rates = o.rates.map(({ memberTotal: _m, ...r }) => r);
+  const best = cheapest(rates) ?? rates[0];
+  return best ? { ...o, best, rates } : o;
+};
+
+export const formatIsoDate = (iso: string, locale: Locale, opts: Intl.DateTimeFormatOptions): string =>
+  new Intl.DateTimeFormat(localeTag(locale), { timeZone: "UTC", ...opts }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));

@@ -4,11 +4,11 @@ import { Alert, Box, Button, Divider, Paper, Skeleton, Stack, TextField, Typogra
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { localeTag, priceOf } from "@wayfin/core";
+import { formatIsoDate, priceOf } from "@wayfin/core";
 import { useAppSelector, useCreateBookingMutation, usePrebookMutation, useStayRatesQuery, useTravelPackageQuery } from "@wayfin/api";
-import { Plan, StaySearch, type HotelContent } from "@wayfin/types";
+import { ApiError, CurrencyCode, Plan, StaySearch, SupplierErrorCode, type HotelContent } from "@wayfin/types";
 import { useRouter } from "@/i18n/navigation";
 import { asLocale } from "@/i18n/routing";
 import { fromSearchParams } from "@/lib/searchParams";
@@ -18,7 +18,6 @@ import { useAuth } from "../Providers";
 import { RefundChip } from "../results/StayCard";
 
 type Quote = { total: number; changed: boolean };
-const EXPIRED = "offer-expired";
 
 export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   const t = useTranslations();
@@ -26,27 +25,36 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   const locale = asLocale(useLocale());
   const router = useRouter();
   const params = useSearchParams();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const plan = useAppSelector((s) => s.session.plan);
   const offerId = params.get("offer");
   const packageId = params.get("package");
   const parsed = fromSearchParams(params, hotel.destinationId);
   const q = parsed ? StaySearch.safeParse({ ...parsed, locale }) : null;
   const search = q?.success ? q.data : null;
-  const { data: offer, isLoading } = useStayRatesQuery(search && offerId ? { hotelId: hotel.id, search } : skipToken);
+  const { data: offer, isLoading, isError, refetch } = useStayRatesQuery(search && offerId ? { hotelId: hotel.id, search } : skipToken);
   const { data: pkg } = useTravelPackageQuery(packageId ? { id: packageId, locale } : skipToken);
   const [prebook, prebookState] = usePrebookMutation();
   const [createBooking, bookingState] = useCreateBookingMutation();
-  const [guest, setGuest] = useState(user?.displayName ?? "");
+  const [guest, setGuest] = useState("");
+  const displayName = user?.displayName;
+  useEffect(() => { if (displayName) setGuest((g) => g || displayName); }, [displayName]);
   const [touched, setTouched] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [expired, setExpired] = useState(false);
   const rate = offer?.rates.find((r) => r.offerId === offerId);
-  const fmt = (iso: string) => new Intl.DateTimeFormat(localeTag(locale), { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const fmt = (iso: string) => formatIsoDate(iso, locale, { weekday: "short", day: "numeric", month: "long" });
 
+  if (!ready) return <Skeleton variant="rounded" height={320} aria-label={t("common.loading")} />;
   if (!user || user.isAnonymous || plan === Plan.enum.free) {
-    return <Alert severity="info" action={<ButtonLink href="/membership" color="inherit">{t("nav.membership")}</ButtonLink>}>{t("checkout.membersOnly")}</Alert>;
+    return (
+      <Stack spacing={2}>
+        <Typography variant="h1" sx={{ fontSize: 28 }}>{t("checkout.title")}</Typography>
+        <Alert severity="info" action={<ButtonLink href="/membership" color="inherit">{t("nav.membership")}</ButtonLink>}>{t("checkout.membersOnly")}</Alert>
+      </Stack>
+    );
   }
+  if (isError) return <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t("common.retry")}</Button>}>{t("common.error")}</Alert>;
   if (!search || (!offerId && !packageId)) return <Alert severity="warning">{t("results.invalid")}</Alert>;
   if (isLoading || (packageId && !pkg)) return <Skeleton variant="rounded" height={320} aria-label={t("common.loading")} />;
   if (offerId && !rate) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
@@ -60,7 +68,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
     if (!user) return;
     const res = await createBooking({
       uid: user.uid, hotelId: hotel.id, roomId: offerId ?? packageId ?? "", checkIn: search.checkIn, checkOut: search.checkOut, travellers: search.travellers,
-      total: amount, currency: "USD", leadGuest: guest.trim(), offerId: offerId ?? undefined, hotelName: hotel.name, roomName,
+      total: amount, currency: CurrencyCode.enum.USD, leadGuest: guest.trim(), offerId: offerId ?? undefined, hotelName: hotel.name, roomName,
     });
     if ("data" in res && res.data) router.push(`/trips/${res.data.id}`);
   };
@@ -71,9 +79,8 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
     if (quote?.changed || pkg) return book(total);
     const res = await prebook(offerId ?? "");
     if ("error" in res) {
-      const err = res.error;
-      const data = err && "data" in err ? (err.data as { code?: string } | undefined) : undefined;
-      if (data?.code === EXPIRED) setExpired(true);
+      const body = res.error && "data" in res.error ? ApiError.safeParse(res.error.data) : null;
+      if (body?.success && body.data.code === SupplierErrorCode.OfferExpired) setExpired(true);
       return;
     }
     if (res.data.priceChanged) return setQuote({ total: res.data.total, changed: true });
@@ -89,7 +96,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
         </Box>
         <Stack sx={{ gap: 0.5, minWidth: 0 }}>
           <Typography sx={{ fontWeight: 600 }}>{hotel.name}</Typography>
-          <Typography variant="body2" dir={pkg ? undefined : "ltr"} sx={{ textAlign: "start" }}>{roomName}</Typography>
+          <Typography variant="body2"><bdi>{roomName}</bdi></Typography>
           <Typography variant="body2" color="text.secondary">{fmt(search.checkIn)} → {fmt(search.checkOut)}</Typography>
           <Typography variant="body2" color="text.secondary">{t("search.partySummary", { adults: search.travellers.adults + search.travellers.children, rooms: search.travellers.rooms })}</Typography>
           {rate && <RefundChip refundable={rate.refundable} />}

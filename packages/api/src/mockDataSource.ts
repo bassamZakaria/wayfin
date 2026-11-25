@@ -1,5 +1,4 @@
-import type { Booking, Hotel, UserProfile } from "@wayfin/types";
-import { destinations, hotels as seedHotels, places } from "@wayfin/seed";
+import { AccountSnapshot, type Booking, type Destination, type Hotel, type Place, type UserProfile } from "@wayfin/types";
 import type { DataSource } from "./dataSource";
 import { newId } from "./ids";
 
@@ -8,20 +7,26 @@ const code = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
 const STORAGE_KEY = "wayfin:v1";
-type Persisted = { bookings: Booking[]; profiles: UserProfile[] };
+const cloneHotel = (h: Hotel): Hotel => JSON.parse(JSON.stringify(h)) as Hotel;
 
-const load = (storage?: KeyValueStorage): Persisted => {
+const load = (storage?: KeyValueStorage): AccountSnapshot => {
   try {
     const raw = storage?.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Persisted) : { bookings: [], profiles: [] };
+    const parsed = raw ? AccountSnapshot.safeParse(JSON.parse(raw)) : null;
+    return parsed?.success ? parsed.data : { bookings: [], profiles: [] };
   } catch {
     return { bookings: [], profiles: [] };
   }
 };
 
 /** In-memory backend over the seed data. Good for demos, tests and offline dev. */
-export const createMockDataSource = ({ storage }: { storage?: KeyValueStorage } = {}): DataSource => {
-  const hotels = new Map(seedHotels.map((h) => [h.id, JSON.parse(JSON.stringify(h)) as Hotel]));
+export type MockCatalog = { destinations: Destination[]; hotels: Hotel[]; places: Place[] };
+const EMPTY_CATALOG: MockCatalog = { destinations: [], hotels: [], places: [] };
+
+// Catalog is injected so the web client bundle never ships the seed price table.
+export const createMockDataSource = ({ storage, catalog = EMPTY_CATALOG }: { storage?: KeyValueStorage; catalog?: MockCatalog } = {}): DataSource => {
+  const { destinations, places } = catalog;
+  const hotels = new Map(catalog.hotels.map((h) => [h.id, cloneHotel(h)]));
   const saved = load(storage);
   const bookings = new Map<string, Booking>(saved.bookings.map((b) => [b.id, b]));
   const profiles = new Map<string, UserProfile>(saved.profiles.map((p) => [p.uid, p]));

@@ -1,3 +1,4 @@
+import { colors, radius } from "@wayfin/ui";
 import { Box, Grid, Rating, Stack, Typography } from "@mui/material";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -5,10 +6,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getContent } from "@wayfin/backend";
 import { CardLink } from "@/components/links";
 import { SearchLauncher } from "@/components/search/SearchLauncher";
-import { asLocale, routing } from "@/i18n/routing";
+import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 export const revalidate = 86400;
+
+const scrim = `linear-gradient(to top, ${colors.overlay}E0, ${colors.overlay}00 62%)`;
 
 export const generateStaticParams = async () => {
   const list = await getContent().getDestinations(routing.defaultLocale);
@@ -22,7 +25,7 @@ export const generateMetadata = async ({ params }: Props) => {
   if (!d) return {};
   return {
     title: t("hotelsIn", { city: d.destination.city }), description: d.destination.blurb, openGraph: { images: [d.destination.imageUrl] },
-    alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/destinations/${id}`])) },
+    alternates: { languages: localeAlternates(`/destinations/${id}`) },
   };
 };
 
@@ -37,7 +40,7 @@ export default async function DestinationPage({ params }: Props) {
     <Stack spacing={3}>
       <Box sx={{ position: "relative", height: { xs: 200, md: 300 }, borderRadius: 5.5, overflow: "hidden" }}>
         <Image src={d.destination.imageUrl} alt="" fill sizes="100vw" style={{ objectFit: "cover" }} priority />
-        <Box sx={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(42,12,49,.85), rgba(42,12,49,0) 60%)" }} />
+        <Box sx={{ position: "absolute", inset: 0, background: scrim }} />
         <Box sx={{ position: "absolute", insetInline: 20, bottom: 16, color: "common.white" }}>
           <Typography variant="h1" sx={{ fontSize: { xs: 28, md: 40 } }}>{t("destinations.hotelsIn", { city: d.destination.city })}</Typography>
           <Typography>{d.destination.blurb}</Typography>

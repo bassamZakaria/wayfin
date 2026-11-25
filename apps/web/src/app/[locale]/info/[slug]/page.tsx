@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { getContent } from "@wayfin/backend";
 import { PageSlug } from "@wayfin/types";
-import { asLocale, routing } from "@/i18n/routing";
+import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 export const revalidate = 3600;
@@ -17,7 +17,7 @@ export const generateMetadata = async ({ params }: Props) => {
   const { locale, slug } = await params;
   const s = asSlug(slug);
   const page = s ? await getContent().getPage(s, asLocale(locale)) : null;
-  return page ? { title: page.title, description: page.intro, alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/info/${slug}`])) } } : {};
+  return page ? { title: page.title, description: page.intro, alternates: { languages: localeAlternates(`/info/${slug}`) } } : {};
 };
 
 export default async function InfoPage({ params }: Props) {

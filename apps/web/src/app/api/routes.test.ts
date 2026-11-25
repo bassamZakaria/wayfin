@@ -9,7 +9,7 @@ vi.mock("@wayfin/backend", async (orig) => {
 
 const { POST: stays } = await import("./stays/route");
 const { POST: prebook } = await import("./prebook/route");
-const { POST: session } = await import("./session/route");
+const { POST: session, GET: readSession } = await import("./session/route");
 const { GET: places } = await import("./places/route");
 const backend = await import("@wayfin/backend");
 
@@ -38,7 +38,13 @@ describe("/api/stays", () => {
     vi.spyOn(backend.getSupplier(), "searchStays").mockRejectedValueOnce(new SupplierError("no availability", "2001"));
     const res = await stays(post(body));
     expect(res.status).toBe(502);
-    expect(await res.json()).toMatchObject({ code: "2001" });
+    const json = await res.json();
+    expect(json).toMatchObject({ code: "2001" });
+    expect(json.message).not.toContain("no availability");
+  });
+  it("refuses bodies that are not JSON (cross-site form posts)", async () => {
+    const res = await stays(new Request("http://x/api", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "text/plain" } }));
+    expect(res.status).toBe(415);
   });
 });
 
@@ -52,6 +58,10 @@ describe("/api/session", () => {
   it("sets an httpOnly plan cookie for a paid plan", async () => {
     const res = await session(post({ plan: "annual" }));
     expect(res.headers.get("set-cookie")).toMatch(/wf_plan=annual.*HttpOnly/i);
+  });
+  it("reports the plan from the cookie, free without one", async () => {
+    expect(await (await readSession(new Request("http://x/api/session", { headers: { cookie: "wf_plan=monthly" } }))).json()).toEqual({ plan: "monthly" });
+    expect(await (await readSession(new Request("http://x/api/session"))).json()).toEqual({ plan: "free" });
   });
   it("rejects an unknown plan", async () => {
     expect((await session(post({ plan: "gold" }))).status).toBe(400);

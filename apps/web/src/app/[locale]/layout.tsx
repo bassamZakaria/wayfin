@@ -11,7 +11,7 @@ import { PromoBanner } from "@/components/PromoBanner";
 import { Providers } from "@/components/Providers";
 import { TabBar } from "@/components/TabBar";
 import { ThemeRegistry } from "@/components/ThemeRegistry";
-import { asLocale, dirOf, routing } from "@/i18n/routing";
+import { asLocale, dirOf, localeAlternates, routing } from "@/i18n/routing";
 import "./global.css";
 
 const latin = Funnel_Sans({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
@@ -28,7 +28,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
     title: { default: t("title"), template: "%s · Wayfin" },
     description: t("description"),
-    alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}`])) },
+    alternates: { languages: localeAlternates(``) },
   };
 };
 

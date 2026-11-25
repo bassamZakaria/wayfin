@@ -86,7 +86,7 @@
     "refundable": "Free cancellation",
     "nonRefundable": "Non-refundable",
     "rating": "Hotel rating",
-    "stars": "{count} stars",
+    "stars": "{count, plural, one {# star} other {# stars}}",
     "price": "Price for the stay",
     "clear": "Clear",
     "show": "Show results"

@@ -115,7 +115,7 @@ export const pageSeeds: Record<PageSlug, PageSeed> = {
     intro: L("We help people from Egypt travel abroad for less, with a human on the other end.", "بنساعد الناس من مصر يسافروا برّه بتكلفة أقل، ومعاهم إنسان يرد عليهم."),
     sections: [
       { heading: L("Why we started", "بدأنا ليه"), body: L("Card limits, visa paperwork and big booking sites that don't answer. We wanted one place that handles all of it.", "حدود الكروت، ورق الفيزا، ومواقع حجز كبيرة ماحدش بيرد فيها. كنا عايزين مكان واحد يحل ده كله.") },
-      { heading: L("Finn", "فين"), body: L("Our whale, Finn, shows up when you need a hand. Real people are behind him.", "الحوت بتاعنا فين بيظهر لما تحتاج مساعدة، ووراه ناس حقيقيين.") },
+      { heading: L("Finn", "فِن"), body: L("Our whale, Finn, shows up when you need a hand. Real people are behind him.", "الحوت بتاعنا فِن بيظهر لما تحتاج مساعدة، ووراه ناس حقيقيين.") },
     ],
   },
   [PageSlug.Privacy]: {

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const L = {
   en: { search: "Find a hotel or destination", dest: "Destination", city: "Istanbul", next: "Next", go: "Search", reveal: "Reveal price", signIn: "Sign in to book", agree: "I agree", google: "Continue with Google", book: "Book now", subscribe: "Subscribe now", confirm: "Confirm booking", confirmed: "Booking confirmed" },
-  ar: { search: "ابحث عن مدينة أو فندق", dest: "الوجهة", city: "إسطنبول", next: "التالي", go: "ابحث", reveal: "اكشف السعر", signIn: "سجّل دخول عشان تحجز", agree: "موافق", google: "كمّل بحساب Google", book: "احجز الآن", subscribe: "اشترك دلوقتي", confirm: "أكّد الحجز", confirmed: "الحجز اتأكد" },
+  ar: { search: "ابحث عن مدينة أو فندق", dest: "الوجهة", city: "إسطنبول", next: "التالي", go: "ابحث", reveal: "اكشف السعر", signIn: "سجّل دخول عشان تحجز", agree: "موافق", google: "كمّل بحساب Google", book: "احجز دلوقتي", subscribe: "اشترك دلوقتي", confirm: "أكّد الحجز", confirmed: "الحجز اتأكد" },
 } as const;
 
 test("guest searches, signs in, subscribes and books", async ({ page }, info) => {

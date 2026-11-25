@@ -3,16 +3,17 @@
 import { Autocomplete, Box, Button, Dialog, DialogContent, Drawer, IconButton, Stack, TextField, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { Close } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
-import { nightsBetween, localeTag } from "@wayfin/core";
+import { useEffect, useState } from "react";
+import { formatIsoDate, nightsBetween } from "@wayfin/core";
 import { searchActions, useAppDispatch, useAppSelector, useBackendPlacesQuery } from "@wayfin/api";
-import type { Place } from "@wayfin/seed";
+import type { Place, SearchQuery } from "@wayfin/types";
 import { useRouter } from "@/i18n/navigation";
 import { asLocale } from "@/i18n/routing";
 import { useAuth } from "../Providers";
 import { FinnSays } from "../Finn";
 import { flagOf } from "@/lib/flag";
 import { toSearchUrl } from "@/lib/searchParams";
+import { localToday } from "@/lib/today";
 import { Calendar } from "./Calendar";
 import { Stepper } from "./Stepper";
 
@@ -23,9 +24,12 @@ const MAX_CHILDREN = 6;
 const MAX_ROOMS = 5;
 const GUEST_MAX_ROOMS = 1;
 
-type Props = { open: boolean; onClose: () => void; today?: string; initialStep?: WizardStep };
+type Props = {
+  open: boolean; onClose: () => void; today?: string; initialStep?: WizardStep;
+  destination?: { id: string; label: string }; onSearch?: (q: SearchQuery) => void;
+};
 
-export const SearchWizard = ({ open, onClose, today = new Date().toISOString().slice(0, 10), initialStep = WizardStep.Where }: Props) => {
+export const SearchWizard = ({ open, onClose, today = localToday(), initialStep = WizardStep.Where, destination, onSearch }: Props) => {
   const t = useTranslations("search");
   const locale = asLocale(useLocale());
   const theme = useTheme();
@@ -36,17 +40,29 @@ export const SearchWizard = ({ open, onClose, today = new Date().toISOString().s
   const { user } = useAuth();
   const [step, setStep] = useState(initialStep);
   const [text, setText] = useState("");
+  const [focusCalendar, setFocusCalendar] = useState(false);
+  const destId = destination?.id;
+  const destLabel = destination?.label;
+  useEffect(() => {
+    if (!open) return;
+    setStep(initialStep);
+    setFocusCalendar(false);
+    if (destId && destLabel) dispatch(searchActions.setWhere({ id: destId, label: destLabel }));
+  }, [open, initialStep, destId, destLabel, dispatch]);
   const { data: places = [], isFetching } = useBackendPlacesQuery({ q: text, locale }, { skip: text.trim().length < 2 });
-  const fmt = (iso: string) => new Intl.DateTimeFormat(localeTag(locale), { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const fmt = (iso: string) => formatIsoDate(iso, locale, { month: "short", day: "numeric" });
   const maxRooms = user && !user.isAnonymous ? MAX_ROOMS : GUEST_MAX_ROOMS;
   const { adults, children, rooms } = search.travellers;
-  const hasRange = !!search.checkIn && !!search.checkOut;
+  const range = search.checkIn && search.checkOut ? { checkIn: search.checkIn, checkOut: search.checkOut } : null;
+  const rangeText = range ? t("range", { start: fmt(range.checkIn), end: fmt(range.checkOut), nights: nightsBetween(range.checkIn, range.checkOut) }) : "";
   const bubble = [t("whereTitle"), t("whenTitle"), t("travellersTitle")][step];
 
   const runSearch = () => {
-    if (!search.destinationId || !search.checkIn || !search.checkOut) return;
+    if (!search.destinationId || !range) return;
+    const q = { destinationId: search.destinationId, ...range, travellers: search.travellers };
     onClose();
-    router.push(toSearchUrl({ destinationId: search.destinationId, checkIn: search.checkIn, checkOut: search.checkOut, travellers: search.travellers }, search.destinationLabel));
+    if (onSearch) onSearch(q);
+    else router.push(toSearchUrl(q, search.destinationLabel));
   };
 
   const body = (
@@ -69,6 +85,7 @@ export const SearchWizard = ({ open, onClose, today = new Date().toISOString().s
             if (!p) return;
             dispatch(searchActions.setWhere({ id: p.destinationId, label: p.kind === "city" ? p.label : `${p.label}` }));
             setStep(WizardStep.When);
+            setFocusCalendar(true);
           }}
           renderOption={({ key, ...props }, p) => (
             <Box component="li" key={key} {...props} sx={{ gap: 1.5 }}>
@@ -90,13 +107,10 @@ export const SearchWizard = ({ open, onClose, today = new Date().toISOString().s
             today={today}
             checkIn={search.checkIn}
             checkOut={search.checkOut}
+            autoFocus={focusCalendar}
             onChange={({ checkIn, checkOut }) => dispatch(searchActions.setDates({ checkIn, checkOut: checkOut ?? "" }))}
           />
-          {hasRange && (
-            <Typography color="primary" aria-live="polite">
-              {t("range", { start: fmt(search.checkIn!), end: fmt(search.checkOut!), nights: nightsBetween(search.checkIn!, search.checkOut!) })}
-            </Typography>
-          )}
+          {range && <Typography color="primary" aria-live="polite">{rangeText}</Typography>}
         </>
       )}
       {step === WizardStep.Travellers && (
@@ -107,10 +121,8 @@ export const SearchWizard = ({ open, onClose, today = new Date().toISOString().s
           {maxRooms === GUEST_MAX_ROOMS && <Typography variant="caption" color="text.secondary">{t("moreRoomsNeedAccount")}</Typography>}
         </Box>
       )}
-      {step > WizardStep.When && hasRange && (
-        <Button variant="outlined" onClick={() => setStep(WizardStep.When)} sx={{ justifyContent: "flex-start", borderRadius: 3.5 }}>
-          {t("range", { start: fmt(search.checkIn!), end: fmt(search.checkOut!), nights: nightsBetween(search.checkIn!, search.checkOut!) })}
-        </Button>
+      {step > WizardStep.When && range && (
+        <Button variant="outlined" onClick={() => setStep(WizardStep.When)} sx={{ justifyContent: "flex-start", borderRadius: 3.5 }}>{rangeText}</Button>
       )}
 
       <Stack direction="row" sx={{ mt: "auto", justifyContent: "space-between", alignItems: "center" }}>
@@ -118,7 +130,7 @@ export const SearchWizard = ({ open, onClose, today = new Date().toISOString().s
         {step === WizardStep.Travellers ? (
           <Button variant="contained" size="large" onClick={runSearch}>{t("search")}</Button>
         ) : (
-          <Button variant="contained" size="large" disabled={step === WizardStep.Where ? !search.destinationId : !hasRange} onClick={() => setStep(step + 1)}>{t("next")}</Button>
+          <Button variant="contained" size="large" disabled={step === WizardStep.Where ? !search.destinationId : !range} onClick={() => setStep(step + 1)}>{t("next")}</Button>
         )}
       </Stack>
     </Stack>
@@ -129,7 +141,7 @@ export const SearchWizard = ({ open, onClose, today = new Date().toISOString().s
       {body}
     </Drawer>
   ) : (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" aria-label={t("whereTitle")}>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" slotProps={{ paper: { "aria-label": t("whereTitle") } }}>
       <DialogContent sx={{ p: 0 }}>{body}</DialogContent>
     </Dialog>
   );

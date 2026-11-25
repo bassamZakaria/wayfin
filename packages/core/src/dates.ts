@@ -22,12 +22,11 @@ export const formatStayRange = (checkIn: string, checkOut: string): string => {
 const DAYS_IN_WEEK = 7;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-/** Days of a month as ISO dates, padded with nulls so the first day sits under its weekday. month is 0-based. */
-export const monthGrid = (year: number, month: number, weekStartsOn: number): (string | null)[] => {
-  const first = new Date(Date.UTC(year, month, 1));
-  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+export const monthGrid = (year: number, monthIndex: number, weekStartsOn: number): (string | null)[] => {
+  const first = new Date(Date.UTC(year, monthIndex, 1));
+  const days = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
   const lead = (first.getUTCDay() - weekStartsOn + DAYS_IN_WEEK) % DAYS_IN_WEEK;
-  return [...Array<null>(lead).fill(null), ...Array.from({ length: days }, (_, i) => iso(new Date(Date.UTC(year, month, i + 1))))];
+  return [...Array<null>(lead).fill(null), ...Array.from({ length: days }, (_, i) => iso(new Date(Date.UTC(year, monthIndex, i + 1))))];
 };
 
 export const addDays = (isoDate: string, days: number): string => iso(new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * DAY_MS));

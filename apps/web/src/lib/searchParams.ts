@@ -10,6 +10,9 @@ export const toSearchUrl = (q: SearchQuery, label?: string): string => {
   return `/search?${p.toString()}`;
 };
 
+export const toBookUrl = (hotelId: string, q: SearchQuery, extra: Record<string, string>): string =>
+  `/book/${hotelId}?${new URLSearchParams({ ...extra, ...Object.fromEntries(params(q)) }).toString()}`;
+
 export const toHotelUrl = (hotelId: string, q?: SearchQuery): string => (q ? `/hotels/${hotelId}?${params(q).toString()}` : `/hotels/${hotelId}`);
 
 const count = (v: string | null, fallback: number) => {

@@ -20,6 +20,7 @@ export const colors = {
   dangerInk: "#9A3412",
   dangerSoft: "#FBEAE3",
   star: "#E9A23B",
+  overlay: "#2A0C31",
 } as const;
 
 export const radius = { sm: 8, md: 14, lg: 22, pill: 999 } as const;

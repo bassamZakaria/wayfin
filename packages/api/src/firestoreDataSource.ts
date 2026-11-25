@@ -1,14 +1,14 @@
 import type { FirebaseApp } from "firebase/app";
 import { collection, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc, where } from "firebase/firestore";
 import { Booking, Destination, Hotel, UserProfile } from "@wayfin/types";
-import { places } from "@wayfin/seed";
 import type { DataSource } from "./dataSource";
+import type { Place } from "@wayfin/types";
 import { newId } from "./ids";
 
 const code = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 
 /** Firestore backend. Collections: destinations, hotels, bookings, users. Seed with `pnpm --filter @wayfin/admin seed`. */
-export const createFirestoreDataSource = (app: FirebaseApp): DataSource => {
+export const createFirestoreDataSource = (app: FirebaseApp, { places = [] }: { places?: Place[] } = {}): DataSource => {
   const db = getFirestore(app);
   return {
     async listDestinations() {

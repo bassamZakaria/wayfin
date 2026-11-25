@@ -28,9 +28,9 @@ export const StayCard = ({ offer, href }: { offer: StayOffer; href: string }) =>
         </Box>
         <Stack direction="row" sx={{ width: "100%", flex: 1 }}>
           <Stack sx={{ flex: 1, p: 1.5, gap: 0.5, minWidth: 0 }}>
-            <Typography component="h3" sx={{ fontWeight: 600 }}>{offer.hotel.name}</Typography>
+            <Typography component="h2" sx={{ fontWeight: 600, fontSize: 16 }}>{offer.hotel.name}</Typography>
             <Rating value={offer.hotel.stars} readOnly size="small" aria-label={t("hotel.stars", { count: offer.hotel.stars })} />
-            <Typography variant="caption" color="text.secondary" dir="ltr" sx={{ textAlign: "start" }}>{offer.best.roomName}</Typography>
+            <Typography variant="caption" color="text.secondary"><bdi>{offer.best.roomName}</bdi></Typography>
             <RefundChip refundable={offer.best.refundable} />
           </Stack>
           <TicketStub publicTotal={offer.best.publicTotal} memberTotal={offer.best.memberTotal} />

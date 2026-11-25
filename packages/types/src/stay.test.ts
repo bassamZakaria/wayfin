@@ -34,3 +34,15 @@ describe("Booking", () => {
     expect(Booking.safeParse(old).success).toBe(true);
   });
 });
+
+describe("StaySearch limits", () => {
+  it("rejects stays longer than 30 nights", () => {
+    expect(StaySearch.safeParse(search("2027-03-01", "2027-04-15")).success).toBe(false);
+  });
+  it("rejects absurd year ranges", () => {
+    expect(StaySearch.safeParse(search("0001-01-01", "9999-12-31")).success).toBe(false);
+  });
+  it("rejects more than 9 adults", () => {
+    expect(StaySearch.safeParse({ ...search("2027-03-10", "2027-03-14"), travellers: { adults: 40, children: 0, rooms: 1 } }).success).toBe(false);
+  });
+});

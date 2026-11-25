@@ -15,7 +15,7 @@ const offer = (member: boolean): StayOffer => {
   const r = member ? { ...rate, memberTotal: 72_500 } : rate;
   return { hotel, nights: 4, best: r, rates: [r] };
 };
-const serve = (body: unknown) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } })));
+const serve = (body: unknown) => vi.stubGlobal("fetch", vi.fn(async (req: Request) => new Response(JSON.stringify(req.url.includes("/api/content/") ? [] : body), { headers: { "content-type": "application/json" } })));
 const user = { uid: "u1", email: "a@b.c", displayName: "Sara", isAnonymous: false, isAdmin: false };
 
 describe("HotelDetail", () => {

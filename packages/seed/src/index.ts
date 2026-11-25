@@ -1,4 +1,4 @@
-import type { Amenity, Destination, Hotel } from "@wayfin/types";
+import { PlaceKind, type Amenity, type Destination, type Hotel, type Place } from "@wayfin/types";
 
 /** Placeholder imagery (picsum, deterministic seeds). Replace with licensed hotel photos. */
 const img = (seed: string, w = 1200, h = 800) => `https://picsum.photos/seed/wayfin-${seed}/${w}/${h}`;
@@ -83,13 +83,13 @@ export const hotels: Hotel[] = Object.entries(HOTELS).flatMap(([destinationId, l
 );
 
 /** Places for the "Where" autocomplete: cities, plus each hotel as a hotel-type suggestion. */
-export type Place = { id: string; kind: "city" | "hotel"; label: string; sublabel: string; countryCode: string; destinationId: string };
+export type { Place } from "@wayfin/types";
 
 export const places: Place[] = [
-  ...destinations.map((d): Place => ({ id: d.id, kind: "city", label: d.city, sublabel: d.country, countryCode: d.countryCode, destinationId: d.id })),
+  ...destinations.map((d): Place => ({ id: d.id, kind: PlaceKind.City, label: d.city, sublabel: d.country, countryCode: d.countryCode, destinationId: d.id })),
   ...hotels.map((h): Place => {
     const d = destinations.find((x) => x.id === h.destinationId)!;
-    return { id: h.id, kind: "hotel", label: h.name, sublabel: `${d.city}, ${d.country}`, countryCode: d.countryCode, destinationId: d.id };
+    return { id: h.id, kind: PlaceKind.Hotel, label: h.name, sublabel: `${d.city}, ${d.country}`, countryCode: d.countryCode, destinationId: d.id };
   }),
 ];
 

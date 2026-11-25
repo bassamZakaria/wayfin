@@ -6,8 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { applyStayFilters, localeTag, nightsBetween, stayPriceBounds } from "@wayfin/core";
-import { searchActions, useAppDispatch, useAppSelector, useSearchStaysQuery } from "@wayfin/api";
+import { applyStayFilters, formatIsoDate, nightsBetween, stayPriceBounds } from "@wayfin/core";
+import { searchActions, useAppDispatch, useAppSelector, useDestinationViewsQuery, useSearchStaysQuery } from "@wayfin/api";
 import { StaySearch } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { fromSearchParams, toHotelUrl } from "@/lib/searchParams";
@@ -26,6 +26,8 @@ export const Results = () => {
   const search = parsed ? StaySearch.safeParse({ ...parsed, locale }) : null;
   const q = search?.success ? search.data : null;
   const filters = useAppSelector((s) => s.search.filters);
+  const plan = useAppSelector((s) => s.session.plan);
+  const { data: destinations } = useDestinationViewsQuery(locale);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const { data, isLoading, isError, refetch, isFetching } = useSearchStaysQuery(q ?? skipToken);
@@ -40,6 +42,10 @@ export const Results = () => {
     dispatch(searchActions.setTravellers(s.travellers));
   }, [dispatch, key, label]);
 
+  useEffect(() => {
+    dispatch(searchActions.setFilters({ priceMin: undefined, priceMax: undefined }));
+  }, [dispatch, key, plan]);
+
   const shown = useMemo(() => (data ? applyStayFilters(data, filters) : []), [data, filters]);
   const bounds = useMemo(() => (data ? stayPriceBounds(data) : null), [data]);
 
@@ -53,18 +59,18 @@ export const Results = () => {
     );
   }
 
-  const fmt = (iso: string) => new Intl.DateTimeFormat(localeTag(locale), { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const fmt = (iso: string) => formatIsoDate(iso, locale, { month: "short", day: "numeric" });
+  const place = destinations?.find((d) => d.id === q.destinationId)?.city ?? label ?? q.destinationId;
   const summary = `${t("search.range", { start: fmt(q.checkIn), end: fmt(q.checkOut), nights: nightsBetween(q.checkIn, q.checkOut) })} · ${t("search.partySummary", { adults: q.travellers.adults + q.travellers.children, rooms: q.travellers.rooms })}`;
 
   return (
     <Stack spacing={2}>
-      <Paper variant="outlined" sx={{ borderRadius: 5.5, px: 2, py: 1, display: "flex", alignItems: "center", gap: 1.5 }}>
-        <Button onClick={() => setWizardOpen(true)} sx={{ flex: 1, justifyContent: "flex-start", textAlign: "start", color: "text.primary" }} aria-label={t("results.editSearch")}>
-          <Box>
-            <Typography component="h1" sx={{ fontWeight: 600, fontSize: 16 }}>{parsed?.label ?? q.destinationId}</Typography>
-            <Typography variant="caption" color="text.secondary">{summary}</Typography>
-          </Box>
-        </Button>
+      <Paper variant="outlined" sx={{ borderRadius: 3.5, px: 2, py: 1, display: "flex", alignItems: "center", gap: 1.5 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography component="h1" sx={{ fontWeight: 600, fontSize: 16 }}>{place}</Typography>
+          <Typography variant="caption" color="text.secondary">{summary}</Typography>
+        </Box>
+        <Button onClick={() => setWizardOpen(true)} variant="text">{t("results.editSearch")}</Button>
         <Button onClick={() => setFiltersOpen(true)} startIcon={<Tune />} variant="outlined" disabled={!data}>{t("results.filters")}</Button>
       </Paper>
 

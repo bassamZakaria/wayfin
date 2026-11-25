@@ -7,7 +7,14 @@ const config: NextConfig = {
   transpilePackages: ["@wayfin/api", "@wayfin/auth", "@wayfin/backend", "@wayfin/core", "@wayfin/i18n", "@wayfin/seed", "@wayfin/types", "@wayfin/ui"],
   images: { remotePatterns: [{ protocol: "https", hostname: "picsum.photos" }, { protocol: "https", hostname: "fastly.picsum.photos" }] },
   async headers() {
-    return process.env.WAYFIN_NOINDEX === "0" ? [] : [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
+    const security = [
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+    ];
+    const robots = process.env.WAYFIN_NOINDEX === "0" ? [] : [{ key: "X-Robots-Tag", value: "noindex" }];
+    return [{ source: "/:path*", headers: [...security, ...robots] }];
   },
 };
 

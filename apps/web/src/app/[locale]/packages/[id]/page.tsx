@@ -7,7 +7,7 @@ import { formatMoney, localeTag } from "@wayfin/core";
 import { PackageBook } from "@/components/PackageBook";
 import { TextLink } from "@/components/links";
 import { TicketStub } from "@/components/TicketStub";
-import { asLocale, routing } from "@/i18n/routing";
+import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 export const revalidate = 3600;
@@ -20,7 +20,7 @@ export const generateStaticParams = async () => {
 export const generateMetadata = async ({ params }: Props) => {
   const { locale, id } = await params;
   const p = await getContent().getPackage(id, asLocale(locale));
-  return p ? { title: p.title, description: p.summary, openGraph: { images: [p.imageUrl] }, alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/packages/${id}`])) } } : {};
+  return p ? { title: p.title, description: p.summary, openGraph: { images: [p.imageUrl] }, alternates: { languages: localeAlternates(`/packages/${id}`) } } : {};
 };
 
 export default async function PackagePage({ params }: Props) {
@@ -59,7 +59,7 @@ export default async function PackagePage({ params }: Props) {
             <Paper variant="outlined" sx={{ display: "flex", overflow: "hidden", borderRadius: 5.5 }}>
               <Stack sx={{ flex: 1, p: 2 }}>
                 <Typography variant="caption" color="text.secondary">{t("packages.nights", { nights: p.nights })}</Typography>
-                <Typography sx={{ fontWeight: 700, color: "success.main" }}>{t("price.youSave", { amount: formatMoney(p.publicTotal - p.priceTotal, p.currency, localeTag(locale)) })}</Typography>
+                <Typography sx={{ fontWeight: 700, color: "success.dark" }}>{t("price.youSave", { amount: formatMoney(p.publicTotal - p.priceTotal, p.currency, localeTag(locale)) })}</Typography>
               </Stack>
               <TicketStub publicTotal={p.publicTotal} memberTotal={p.priceTotal} />
             </Paper>

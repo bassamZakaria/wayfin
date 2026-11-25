@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Locale, type HotelContent, type RateOffer, type StayOffer } from "@wayfin/types";
-import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving, monthGrid } from "./index";
+import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving, monthGrid, forGuests, formatIsoDate } from "./index";
 
 const content = (id: string, stars = 4, name = `Hotel ${id}`): HotelContent => ({
   id, destinationId: "ist", name, stars, address: "x", about: "x", images: ["https://example.com/a.jpg"], amenities: [],
@@ -91,5 +91,24 @@ describe("monthGrid", () => {
   });
   it("starts on Sunday for Sunday-first weeks", () => {
     expect(monthGrid(2026, 11, 0).slice(0, 3)).toEqual([null, null, "2026-12-01"]);
+  });
+});
+
+describe("forGuests", () => {
+  it("drops member prices and re-picks the cheapest public rate as best", () => {
+    const a = rate({ offerId: "a", publicTotal: 500, memberTotal: 300 });
+    const b = rate({ offerId: "b", publicTotal: 400, memberTotal: 380 });
+    const out = forGuests({ hotel: content("h"), nights: 2, best: a, rates: [a, b] });
+    expect(out.best.offerId).toBe("b");
+    expect(JSON.stringify(out)).not.toContain("memberTotal");
+  });
+});
+
+describe("formatIsoDate", () => {
+  it("formats a date-only string without shifting the day", () => {
+    expect(formatIsoDate("2027-03-10", Locale.En, { month: "short", day: "numeric" })).toBe("Mar 10");
+  });
+  it("accepts supplier timestamps", () => {
+    expect(formatIsoDate("2027-03-03 23:59:00", Locale.En, { month: "short", day: "numeric" })).toBe("Mar 3");
   });
 });

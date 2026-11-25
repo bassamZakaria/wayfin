@@ -3,8 +3,8 @@
 import { Box, IconButton, Stack, Typography } from "@mui/material";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
-import { monthGrid, localeTag } from "@wayfin/core";
+import { useEffect, useRef, useState } from "react";
+import { formatIsoDate, monthGrid } from "@wayfin/core";
 import { Locale } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { DirIcon } from "../DirIcon";
@@ -14,20 +14,23 @@ const SUNDAY = 0;
 const DAYS_IN_WEEK = 7;
 const MONTHS_IN_YEAR = 12;
 
-type Props = { today: string; checkIn?: string; checkOut?: string; onChange: (range: { checkIn: string; checkOut?: string }) => void };
+type Props = { today: string; checkIn?: string; checkOut?: string; autoFocus?: boolean; onChange: (range: { checkIn: string; checkOut?: string }) => void };
 
-export const Calendar = ({ today, checkIn, checkOut, onChange }: Props) => {
+export const Calendar = ({ today, checkIn, checkOut, autoFocus, onChange }: Props) => {
   const t = useTranslations("search");
   const locale = asLocale(useLocale());
-  const tag = localeTag(locale);
   const weekStart = locale === Locale.Ar ? SATURDAY : SUNDAY;
   const start = new Date(`${checkIn ?? today}T00:00:00Z`);
   const [view, setView] = useState({ year: start.getUTCFullYear(), month: start.getUTCMonth() });
   const grid = monthGrid(view.year, view.month, weekStart);
-  const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag, { timeZone: "UTC", ...opts }).format(new Date(`${iso}T00:00:00Z`));
+  const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) => formatIsoDate(iso, locale, opts);
+  const focusTarget = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => { if (autoFocus) focusTarget.current?.focus(); }, [autoFocus]);
+  const focusIso = checkIn && checkIn >= today ? checkIn : today;
   const weekdays = Array.from({ length: DAYS_IN_WEEK }, (_, i) => {
     const d = new Date(Date.UTC(2026, 10, 1 + ((weekStart + i) % DAYS_IN_WEEK)));
-    return { short: new Intl.DateTimeFormat(tag, { weekday: "narrow", timeZone: "UTC" }).format(d), long: new Intl.DateTimeFormat(tag, { weekday: "long", timeZone: "UTC" }).format(d) };
+    const iso = d.toISOString().slice(0, 10);
+    return { short: fmt(iso, { weekday: "narrow" }), long: fmt(iso, { weekday: "long" }) };
   });
   const move = (delta: number) => setView(({ year, month }) => {
     const m = month + delta;
@@ -42,12 +45,12 @@ export const Calendar = ({ today, checkIn, checkOut, onChange }: Props) => {
     <Box sx={{ bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: 3.5, p: 1.5 }}>
       <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 1 }}>
         <IconButton onClick={() => move(-1)} disabled={isCurrentMonth} aria-label={t("prevMonth")} size="small"><DirIcon icon={ChevronLeft} /></IconButton>
-        <Typography component="h3" sx={{ fontWeight: 600 }} aria-live="polite">{fmt(`${view.year}-${String(view.month + 1).padStart(2, "0")}-01`, { month: "long", year: "numeric" })}</Typography>
+        <Typography component="h2" sx={{ fontWeight: 600 }} aria-live="polite">{fmt(`${view.year}-${String(view.month + 1).padStart(2, "0")}-01`, { month: "long", year: "numeric" })}</Typography>
         <IconButton onClick={() => move(1)} aria-label={t("nextMonth")} size="small"><DirIcon icon={ChevronRight} /></IconButton>
       </Stack>
-      <Box component="table" role="grid" sx={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", textAlign: "center" }}>
+      <Box component="table" sx={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", textAlign: "center" }}>
         <thead>
-          <tr>{weekdays.map((d) => <Box component="th" key={d.long} role="columnheader" aria-label={d.long} sx={{ fontSize: 12, color: "text.secondary", fontWeight: 500, pb: 0.5 }}>{d.short}</Box>)}</tr>
+          <tr>{weekdays.map((d) => <Box component="th" key={d.long} scope="col" aria-label={d.long} sx={{ fontSize: 12, color: "text.secondary", fontWeight: 500, pb: 0.5 }}>{d.short}</Box>)}</tr>
         </thead>
         <tbody>
           {weeks.map((week, wi) => (
@@ -62,6 +65,7 @@ export const Calendar = ({ today, checkIn, checkOut, onChange }: Props) => {
                   <Box component="td" key={iso} sx={{ p: 0.25 }}>
                     <Box
                       component="button"
+                      ref={iso === focusIso ? focusTarget : undefined}
                       type="button"
                       disabled={past}
                       onClick={() => pick(iso)}

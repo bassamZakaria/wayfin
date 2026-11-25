@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { destinations, hotels, places } from "@wayfin/seed";
 import { createMockDataSource, makeStore, searchActions, selectSearchQuery, wayfinApi } from "./index";
 
 describe("api + store", () => {
   it("searches hotels through RTK Query with the mock data source", async () => {
-    const store = makeStore(createMockDataSource());
+    const store = makeStore(createMockDataSource({ catalog: { destinations, hotels, places } }));
     store.dispatch(searchActions.setWhere({ id: "ist", label: "Istanbul" }));
     store.dispatch(searchActions.setDates({ checkIn: "2027-01-07", checkOut: "2027-01-10" }));
     const q = selectSearchQuery(store.getState());
@@ -14,7 +15,7 @@ describe("api + store", () => {
   });
 
   it("creates a booking and lists it for the user", async () => {
-    const store = makeStore(createMockDataSource());
+    const store = makeStore(createMockDataSource({ catalog: { destinations, hotels, places } }));
     await store.dispatch(wayfinApi.endpoints.createBooking.initiate({
       uid: "u1", hotelId: "x", roomId: "y", checkIn: "2027-01-07", checkOut: "2027-01-10",
       travellers: { adults: 1, children: 0, rooms: 1 }, total: 1000, currency: "USD", leadGuest: "Test Guest",

@@ -1,4 +1,4 @@
-import { Locale, type Hotel, type HotelContent, type PrebookResult, type StayOffer, type StaySearch } from "@wayfin/types";
+import { CurrencyCode, Locale, PlaceKind, StaySearch, SupplierErrorCode, type Hotel, type HotelContent, type PrebookResult, type StayOffer } from "@wayfin/types";
 import { nightsBetween } from "@wayfin/core";
 import { destinationText, hotelAbout, hotels as seedHotels, places, type Place } from "@wayfin/seed";
 import { mapRates, SupplierError } from "./mapper";
@@ -47,8 +47,8 @@ const toLiteRates = (list: Hotel[], q: StaySearch) => {
           name: `${r.name} (${r.refundable ? "Refundable" : "Non Refundable"})`,
           boardName: "Room Only",
           retailRate: {
-            total: [{ amount: stayCents(r.memberNightly, factors, q.travellers.rooms) / 100, currency: "USD" }],
-            initialPrice: [{ amount: stayCents(r.publicNightly, factors, q.travellers.rooms) / 100, currency: "USD" }],
+            total: [{ amount: stayCents(r.memberNightly, factors, q.travellers.rooms) / 100, currency: CurrencyCode.enum.USD }],
+            initialPrice: [{ amount: stayCents(r.publicNightly, factors, q.travellers.rooms) / 100, currency: CurrencyCode.enum.USD }],
           },
           cancellationPolicies: {
             refundableTag: r.refundable ? REFUNDABLE_TAG : "NRFN",
@@ -63,7 +63,7 @@ const toLiteRates = (list: Hotel[], q: StaySearch) => {
 const localizedPlace = (p: Place, locale: Locale): Place => {
   const d = destinationText[p.destinationId];
   if (!d) return p;
-  return p.kind === "city"
+  return p.kind === PlaceKind.City
     ? { ...p, label: d.city[locale], sublabel: d.country[locale] }
     : { ...p, sublabel: [d.city[locale], d.country[locale]].join(locale === Locale.Ar ? "، " : ", ") };
 };
@@ -82,7 +82,7 @@ export const createMockSupplier = ({ latencyMs = 600 }: { latencyMs?: number } =
         .map((p) => localizedPlace(p, locale))
         .filter((p) => {
           const d = destinationText[p.destinationId];
-          const names = [p.label, p.sublabel, d?.city.ar, d?.city.en].filter(Boolean).map((s) => s!.toLowerCase());
+          const names = [p.label, p.sublabel, d?.city.ar, d?.city.en].filter((s): s is string => Boolean(s)).map((s) => s.toLowerCase());
           return names.some((n) => n.includes(t));
         })
         .slice(0, 8);
@@ -102,10 +102,11 @@ export const createMockSupplier = ({ latencyMs = 600 }: { latencyMs?: number } =
     },
     async prebook(id): Promise<PrebookResult> {
       await delay(latencyMs);
-      const [roomId, checkIn, checkOut, rooms] = id.split("|");
+      const [roomId, checkIn = "", checkOut = "", rooms = ""] = id.split("|");
       const hotel = seedHotels.find((h) => h.rooms.some((r) => r.id === roomId));
       const room = hotel?.rooms.find((r) => r.id === roomId);
-      if (!hotel || !room || !checkIn || !checkOut || !rooms) throw new SupplierError("This offer is no longer available", "offer-expired");
+      const valid = StaySearch.safeParse({ destinationId: hotel?.destinationId, checkIn, checkOut, travellers: { adults: 1, children: 0, rooms: Number(rooms) }, locale: Locale.En });
+      if (!hotel || !room || !valid.success) throw new SupplierError("This offer is no longer available", SupplierErrorCode.OfferExpired);
       const quoted = stayCents(room.memberNightly, nightlyFactor(checkIn, nightsBetween(checkIn, checkOut)), Number(rooms));
       const moves = PRICE_MOVES_ON_PREBOOK.has(hotel.id);
       return { offerId: id, prebookId: `pb-${id}`, total: moves ? Math.round(quoted * PREBOOK_MOVE) : quoted, priceChanged: moves, cancellationChanged: false };

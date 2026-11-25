@@ -1,3 +1,4 @@
+import { destinations, hotels, places } from "@wayfin/seed";
 import { getApps, initializeApp } from "firebase/app";
 import { createFirestoreDataSource, createMockDataSource, type DataSource } from "@wayfin/api";
 import { createFirebaseAuthClient, createMockAuthClient, type AuthClient } from "@wayfin/auth";
@@ -12,7 +13,7 @@ export const backendMode = cfg.apiKey ? "firebase" : "mock";
 const app = () => getApps()[0] ?? initializeApp(cfg);
 
 let ds: DataSource | undefined;
-export const getDataSource = () => (ds ??= backendMode === "firebase" ? createFirestoreDataSource(app()) : createMockDataSource());
+export const getDataSource = () => (ds ??= backendMode === "firebase" ? createFirestoreDataSource(app(), { places }) : createMockDataSource({ catalog: { destinations, hotels, places } }));
 let auth: AuthClient | undefined;
 // TODO(firebase on native): initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) }) and
 // expo-auth-session for Google/Apple, then pass that Auth instance to createFirebaseAuthClient.

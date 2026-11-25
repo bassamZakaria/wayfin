@@ -1,5 +1,5 @@
 import type { Booking, Destination, Hotel, UserProfile } from "@wayfin/types";
-import type { Place } from "@wayfin/seed";
+import type { Place } from "@wayfin/types";
 
 /**
  * The only seam between the apps and the backend. Web, mobile and admin talk to RTK Query,

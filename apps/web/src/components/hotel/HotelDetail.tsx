@@ -8,12 +8,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { localeTag, priceOf } from "@wayfin/core";
-import { useAppSelector, useStayRatesQuery } from "@wayfin/api";
+import { formatIsoDate, priceOf } from "@wayfin/core";
+import { useAppSelector, useDestinationViewsQuery, useStayRatesQuery } from "@wayfin/api";
 import { Plan, StaySearch, type Amenity, type HotelContent, type RateOffer } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { supportWhatsApp } from "@/lib/backend";
-import { fromSearchParams } from "@/lib/searchParams";
+import { fromSearchParams, toBookUrl, toHotelUrl } from "@/lib/searchParams";
+import { useRouter } from "@/i18n/navigation";
 import { FinnSays } from "../Finn";
 import { ButtonLink } from "../links";
 import { Money, useMoney } from "../Money";
@@ -34,22 +35,28 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
   const money = useMoney();
   const locale = asLocale(useLocale());
   const params = useSearchParams();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
+  const router = useRouter();
+  const { data: destinations } = useDestinationViewsQuery(locale);
+  const city = destinations?.find((d) => d.id === hotel.destinationId)?.city ?? hotel.destinationId;
   const plan = useAppSelector((s) => s.session.plan);
   const member = plan !== Plan.enum.free;
   const parsed = fromSearchParams(params, hotel.destinationId);
   const q = parsed ? StaySearch.safeParse({ ...parsed, locale }) : null;
   const search = q?.success ? q.data : null;
-  const { data: offer, isLoading, isError, refetch } = useStayRatesQuery(search ? { hotelId: hotel.id, search } : skipToken);
+  const { data: offer, isLoading, isError, error, refetch } = useStayRatesQuery(search ? { hotelId: hotel.id, search } : skipToken);
   const [chosen, setChosen] = useState<string | null>(null);
   const [paywall, setPaywall] = useState(false);
   const [wizard, setWizard] = useState(false);
   const [allAmenities, setAllAmenities] = useState(false);
   const rate: RateOffer | undefined = offer?.rates.find((r) => r.offerId === chosen) ?? offer?.best;
-  const fmt = (supplierTime: string) => new Intl.DateTimeFormat(localeTag(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${supplierTime.slice(0, 10)}T00:00:00Z`));
-  const bookHref = rate && search ? `/book/${hotel.id}?offer=${encodeURIComponent(rate.offerId)}&${params.toString()}` : "";
+  const fmt = (supplierTime: string) => formatIsoDate(supplierTime, locale, { day: "numeric", month: "short" });
+  const noRooms = isError && !!error && "status" in error && error.status === 404;
+  const bookHref = rate && search ? toBookUrl(hotel.id, search, { offer: rate.offerId }) : "";
 
-  const cta = !search ? (
+  const cta = !ready ? (
+    <Button variant="contained" size="large" disabled>{t("hotel.bookNow")}</Button>
+  ) : !search ? (
     <Button variant="contained" size="large" onClick={() => setWizard(true)}>{t("hotel.pickDates")}</Button>
   ) : !user || user.isAnonymous ? (
     <ButtonLink href={`/welcome?next=${encodeURIComponent(`/hotels/${hotel.id}?${params.toString()}`)}`} variant="contained" size="large">{t("hotel.signIn")}</ButtonLink>
@@ -105,6 +112,8 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
         <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 } }}>
           {!search ? (
             <Alert severity="info" action={<Button color="inherit" onClick={() => setWizard(true)}>{t("results.changeSearch")}</Button>}>{t("hotel.pickDates")}</Alert>
+          ) : noRooms ? (
+            <Alert severity="info" action={<Button color="inherit" onClick={() => setWizard(true)}>{t("results.changeSearch")}</Button>}>{t("hotel.noRooms")}</Alert>
           ) : isError ? (
             <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t("results.retry")}</Button>}>{t("common.error")}</Alert>
           ) : isLoading || !offer ? (
@@ -131,7 +140,7 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
                 <Paper key={r.offerId} component="button" type="button" variant="outlined" onClick={() => setChosen(r.offerId)} aria-pressed={rate?.offerId === r.offerId}
                   sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2, p: 1.5, textAlign: "start", font: "inherit", cursor: "pointer", borderWidth: 2, borderColor: rate?.offerId === r.offerId ? "primary.main" : "divider", borderRadius: 3.5, bgcolor: "background.paper" }}>
                   <Stack sx={{ gap: 0.5 }}>
-                    <Typography variant="body2" dir="ltr" sx={{ textAlign: "start", fontWeight: 600 }}>{r.roomName}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}><bdi>{r.roomName}</bdi></Typography>
                     <RefundChip refundable={r.refundable} />
                   </Stack>
                   <Typography sx={{ fontWeight: 700, whiteSpace: "nowrap" }}><Money cents={priceOf(r)} /></Typography>
@@ -158,7 +167,7 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
       </Paper>
 
       <Paywall open={paywall} onClose={() => setPaywall(false)} />
-      <SearchWizard open={wizard} onClose={() => setWizard(false)} initialStep={WizardStep.When} />
+      <SearchWizard open={wizard} onClose={() => setWizard(false)} initialStep={WizardStep.When} destination={{ id: hotel.destinationId, label: city }} onSearch={(q) => router.replace(toHotelUrl(hotel.id, q))} />
     </Box>
   );
 };

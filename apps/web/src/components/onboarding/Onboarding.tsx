@@ -1,5 +1,6 @@
 "use client";
 
+import { radius } from "@wayfin/ui";
 import { Alert, Box, Button, Chip, IconButton, LinearProgress, Rating, Skeleton, Stack, TextField, Typography } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
@@ -72,7 +73,7 @@ export const Onboarding = () => {
             {data.savingsByStay.map((s) => (
               <Box component="li" key={s.label} sx={{ display: "grid", gridTemplateColumns: "120px 1fr auto", alignItems: "center", gap: 1 }}>
                 <Typography variant="body2">{s.label}</Typography>
-                <Box sx={{ height: 14, borderRadius: 999, bgcolor: "secondary.main", width: `${Math.max(6, Math.sqrt(s.amountCents / max) * 100)}%` }} />
+                <Box sx={{ height: 14, borderRadius: `${radius.pill}px`, bgcolor: "secondary.main", width: `${Math.max(6, Math.sqrt(s.amountCents / max) * 100)}%` }} />
                 <Typography variant="body2" sx={{ fontWeight: 600 }}><bdi>{money(s.amountCents)}</bdi></Typography>
               </Box>
             ))}
@@ -126,7 +127,7 @@ export const Onboarding = () => {
     <Stack spacing={3} sx={{ maxWidth: 560, mx: "auto" }}>
       <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
         <IconButton onClick={() => setStep((s) => Math.max(Step.Hi, s - 1))} disabled={step === Step.Hi} aria-label={t("back")}><DirIcon icon={ArrowBack} /></IconButton>
-        <LinearProgress variant="determinate" value={(step / LAST) * 100} sx={{ flex: 1, height: 8, borderRadius: 999 }} aria-label={t("progress", { step: step + 1, total: LAST + 1 })} />
+        <LinearProgress variant="determinate" value={(step / LAST) * 100} sx={{ flex: 1, height: 8, borderRadius: `${radius.pill}px` }} aria-label={t("progress", { step: step + 1, total: LAST + 1 })} />
         <Button onClick={() => finish("/")}>{t("skip")}</Button>
       </Stack>
       {step === Step.Hi ? (

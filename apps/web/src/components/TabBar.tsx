@@ -1,5 +1,6 @@
 "use client";
 
+import { radius } from "@wayfin/ui";
 import { BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
 import { HomeOutlined, LuggageOutlined, PersonOutlined } from "@mui/icons-material";
 import { useTranslations } from "next-intl";
@@ -21,7 +22,7 @@ export const TabBar = () => {
       component="nav"
       aria-label={t("mainNav")}
       elevation={6}
-      sx={{ display: { md: "none" }, position: "fixed", bottom: 12, insetInline: 16, borderRadius: 999, overflow: "hidden", zIndex: 10 }}
+      sx={{ display: { md: "none" }, position: "fixed", bottom: 12, insetInline: 16, borderRadius: `${radius.pill}px`, overflow: "hidden", zIndex: 10 }}
     >
       <BottomNavigation showLabels value={active} sx={{ bgcolor: "background.paper" }}>
         {ORDER.map((tab) => (

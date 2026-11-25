@@ -1,6 +1,6 @@
 import { createApi, fakeBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { Booking, Destination, Hotel, HotelOffer, SearchQuery, UserProfile } from "@wayfin/types";
-import type { Place } from "@wayfin/seed";
+import type { Place } from "@wayfin/types";
 import { searchOffers } from "@wayfin/core";
 import type { DataSource } from "./dataSource";
 

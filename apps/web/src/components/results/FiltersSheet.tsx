@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import type { Filters, SortKey } from "@wayfin/types";
 import { useMoney } from "../Money";
 
-const DEFAULTS: Filters = { sort: "stars-desc", refund: [], stars: [] };
+const DEFAULTS: Filters = { sort: "stars-desc", refund: [], stars: [], text: undefined, priceMin: undefined, priceMax: undefined, visaReady: undefined };
 const STAR_OPTIONS = [5, 4, 3, 2, 1];
 const SORT_LABELS: Record<SortKey, string> = { "stars-desc": "sortStars", "price-asc": "sortPriceAsc", "price-desc": "sortPriceDesc", "saving-desc": "sortSaving" };
 const REFUND_OPTIONS = [{ value: "refundable", key: "refundable" }, { value: "non-refundable", key: "nonRefundable" }] as const;
