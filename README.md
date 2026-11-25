@@ -1,0 +1,75 @@
+# Wayfin
+
+Member-price hotel booking: **web** (Next.js), **mobile** (Expo, iOS + Android) and a **back office**, in one Turborepo monorepo.
+Built as a portfolio demo of shared-logic / platform-UI architecture. Behaviour spec: [docs/SPEC.md](docs/SPEC.md).
+Market analysis and the extra feature (visa-ready booking): [docs/MARKET.md](docs/MARKET.md).
+
+## Quick start
+
+```bash
+nvm use            # Node 22
+corepack enable    # pnpm 10
+pnpm install
+pnpm dev:web       # http://localhost:3000
+pnpm dev:admin     # http://localhost:3001  (mock mode: any email = admin)
+pnpm dev:mobile    # Expo: press i / a, or scan with Expo Go
+```
+
+No keys needed: without Firebase env vars everything runs on **mock data + mock auth**.
+
+## Layout
+
+```
+apps/
+  web/      Next.js 16 App Router: SSR/SSG hotel pages, Tailwind v4, Playwright e2e
+  admin/    Next.js back office: dashboard, hotels + rates, bookings
+  mobile/   Expo SDK 58 + Expo Router: tabs, form-sheet search, paywall
+packages/
+  types/    zod schemas + TS types (Hotel, Room, Booking, Filters…)
+  core/     pure logic: pricing, savings, search/filter/sort, quiz persona, money/date format (Vitest)
+  api/      RTK Query API + slices + store; DataSource seam (mock | Firestore)
+  auth/     AuthClient interface; Firebase adapter + mock adapter (Auth0 = one more adapter)
+  ui/       design tokens + mascot shapes, shared by web (theme.css) and mobile (StyleSheet)
+  seed/     fictional destinations, hotels, reviews
+```
+
+### Where the line is between shared and platform code
+
+| Shared (packages) | Per platform (apps) |
+|---|---|
+| Types and validation, pricing, search, filters, quiz logic | Screens, navigation, gestures, sheets |
+| API definition (RTK Query hooks), cache, state | Rendering: DOM + Tailwind vs. React Native + StyleSheet |
+| Auth interface | Auth UI and native sign-in flows (expo-auth-session) |
+| Design tokens, mascot shape data | Components that use them |
+
+UI components are **not** shared on purpose. Web and native have different interaction models (hover, focus rings,
+`<dialog>`, SEO markup vs. form sheets, haptics, safe areas). Sharing tokens and logic gets most of the reuse without
+the lowest-common-denominator UI. React Native Web is the option if a screen ever needs to be identical.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `pnpm typecheck` | `tsc` in every workspace (strict) |
+| `pnpm test` | Vitest in packages |
+| `pnpm build` | builds web + admin |
+| `pnpm e2e` | Playwright (desktop Chrome + iPhone WebKit) against a production build |
+
+## Deploy (free)
+
+**Web and admin: Vercel (Hobby).** Import the repo twice, once per app:
+- Root directory `apps/web` (or `apps/admin`), framework Next.js. Vercel detects pnpm + Turborepo.
+- Env vars (optional): `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_SUPPORT_WHATSAPP`.
+
+**Backend: Firebase (Spark, free).**
+1. Create a project, enable Auth (Email/Password, Google, Anonymous) and Firestore.
+2. Copy web config into `apps/*/.env.local` (see `.env.example`).
+3. `firebase deploy --only firestore:rules`
+4. `pnpm --filter @wayfin/admin seed`
+5. Make yourself admin: set custom claim `admin: true` (Firebase Admin SDK or a one-off Cloud Function).
+
+**Mobile: Expo.** `npx expo start` + Expo Go for demos; `eas build --profile preview` for installable builds (free tier).
+
+## CI
+
+`.github/workflows/ci.yml`: typecheck → test → build on every PR, then Playwright e2e.

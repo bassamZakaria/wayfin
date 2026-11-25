@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@wayfin/ui/theme.css";
+body { @apply bg-canvas text-ink antialiased; font-family: ui-sans-serif, system-ui, sans-serif; }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }

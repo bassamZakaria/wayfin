@@ -1,0 +1,45 @@
+import type { Booking, Hotel, UserProfile } from "@wayfin/types";
+import { destinations, hotels as seedHotels, places } from "@wayfin/seed";
+import type { DataSource } from "./dataSource";
+import { newId } from "./ids";
+
+const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
+const code = () => Math.random().toString(36).slice(2, 8).toUpperCase();
+
+/** In-memory backend over the seed data. Good for demos, tests and offline dev. */
+export const createMockDataSource = (): DataSource => {
+  const hotels = new Map(seedHotels.map((h) => [h.id, JSON.parse(JSON.stringify(h)) as Hotel]));
+  const bookings = new Map<string, Booking>();
+  const profiles = new Map<string, UserProfile>();
+
+  return {
+    async listDestinations() { await delay(); return [...destinations].sort((a, b) => a.trendingRank - b.trendingRank); },
+    async listHotels(destinationId) {
+      await delay(600);
+      return [...hotels.values()].filter((h) => !destinationId || h.destinationId === destinationId);
+    },
+    async getHotel(id) { await delay(); return hotels.get(id) ?? null; },
+    async suggestPlaces(text) {
+      const t = text.trim().toLowerCase();
+      if (t.length < 2) return [];
+      return places.filter((p) => p.label.toLowerCase().includes(t) || p.sublabel.toLowerCase().includes(t)).slice(0, 8);
+    },
+    async listBookings(uid) { await delay(); return [...bookings.values()].filter((b) => !uid || b.uid === uid); },
+    async createBooking(input) {
+      await delay();
+      const b: Booking = { ...input, id: newId(), status: "confirmed", createdAt: new Date().toISOString(), voucherCode: `WF-${code()}`, pin: String(Math.floor(1000 + Math.random() * 9000)) };
+      bookings.set(b.id, b);
+      return b;
+    },
+    async updateBookingStatus(id, status) {
+      const b = bookings.get(id);
+      if (!b) throw new Error(`Booking ${id} not found`);
+      const next = { ...b, status };
+      bookings.set(id, next);
+      return next;
+    },
+    async upsertHotel(h: Hotel) { hotels.set(h.id, h); return h; },
+    async getProfile(uid) { return profiles.get(uid) ?? null; },
+    async saveProfile(p) { profiles.set(p.uid, p); return p; },
+  };
+};
