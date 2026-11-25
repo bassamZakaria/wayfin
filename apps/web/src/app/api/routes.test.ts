@@ -1,0 +1,69 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SupplierError } from "@wayfin/backend";
+
+vi.mock("@wayfin/backend", async (orig) => {
+  const real = await orig<typeof import("@wayfin/backend")>();
+  const supplier = real.createMockSupplier({ latencyMs: 0 });
+  return { ...real, getSupplier: () => supplier };
+});
+
+const { POST: stays } = await import("./stays/route");
+const { POST: prebook } = await import("./prebook/route");
+const { POST: session } = await import("./session/route");
+const { GET: places } = await import("./places/route");
+const backend = await import("@wayfin/backend");
+
+const body = { destinationId: "ist", checkIn: "2027-03-08", checkOut: "2027-03-12", travellers: { adults: 2, children: 0, rooms: 1 }, locale: "en" };
+const post = (b: unknown, cookie?: string) =>
+  new Request("http://x/api", { method: "POST", body: JSON.stringify(b), headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) } });
+
+describe("/api/stays", () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it("never sends member prices to guests", async () => {
+    const res = await stays(post(body));
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).not.toContain("memberTotal");
+    expect(JSON.parse(text).length).toBe(4);
+  });
+  it("sends member prices on every rate to members", async () => {
+    const offers = await (await stays(post(body, "wf_plan=annual"))).json();
+    for (const o of offers) for (const r of o.rates) expect(r.memberTotal).toBeGreaterThan(0);
+  });
+  it("rejects a stay that ends before it starts", async () => {
+    expect((await stays(post({ ...body, checkOut: "2027-03-01" }))).status).toBe(400);
+  });
+  it("reports supplier errors with their code", async () => {
+    vi.spyOn(backend.getSupplier(), "searchStays").mockRejectedValueOnce(new SupplierError("no availability", "2001"));
+    const res = await stays(post(body));
+    expect(res.status).toBe(502);
+    expect(await res.json()).toMatchObject({ code: "2001" });
+  });
+});
+
+describe("/api/prebook", () => {
+  it("is for members only", async () => {
+    expect((await prebook(post({ offerId: "x" }))).status).toBe(401);
+  });
+});
+
+describe("/api/session", () => {
+  it("sets an httpOnly plan cookie for a paid plan", async () => {
+    const res = await session(post({ plan: "annual" }));
+    expect(res.headers.get("set-cookie")).toMatch(/wf_plan=annual.*HttpOnly/i);
+  });
+  it("rejects an unknown plan", async () => {
+    expect((await session(post({ plan: "gold" }))).status).toBe(400);
+  });
+});
+
+describe("/api/places", () => {
+  it("returns nothing for one character", async () => {
+    expect(await (await places(new Request("http://x/api/places?q=i&locale=en"))).json()).toEqual([]);
+  });
+  it("finds Istanbul", async () => {
+    const list = await (await places(new Request("http://x/api/places?q=ist&locale=en"))).json();
+    expect(list[0].label).toBe("Istanbul");
+  });
+});
