@@ -21,7 +21,7 @@ No keys needed: without Firebase env vars everything runs on **mock data + mock 
 
 ```
 apps/
-  web/      Next.js 16 App Router: SSR/SSG hotel pages, Tailwind v4, Playwright e2e
+  web/      Next.js 16 App Router + MUI 9: Arabic (RTL, default) + English, SSG listings, /api backend, Playwright e2e
   admin/    Next.js back office: dashboard, hotels + rates, bookings
   mobile/   Expo SDK 58 + Expo Router: tabs, form-sheet search, paywall
 packages/
@@ -30,7 +30,9 @@ packages/
   api/      RTK Query API + slices + store; DataSource seam (mock | Firestore)
   auth/     AuthClient interface; Firebase adapter + mock adapter (Auth0 = one more adapter)
   ui/       design tokens + mascot shapes, shared by web (theme.css) and mobile (StyleSheet)
-  seed/     fictional destinations, hotels, reviews
+  seed/     fictional destinations, hotels, deals, pages (AR + EN)
+  backend/  server-only: hotel supplier (LiteAPI-shaped mock + mapper) and content store
+  i18n/     UI labels in Arabic and English, shared by web and mobile
 ```
 
 ### Where the line is between shared and platform code
@@ -45,6 +47,22 @@ packages/
 UI components are **not** shared on purpose. Web and native have different interaction models (hover, focus rings,
 `<dialog>`, SEO markup vs. form sheets, haptics, safe areas). Sharing tokens and logic gets most of the reuse without
 the lowest-common-denominator UI. React Native Web is the option if a screen ever needs to be identical.
+
+## Website (apps/web)
+
+- **Routes:** `/ar/...` (default, right-to-left) and `/en/...`. `/` redirects by browser language.
+- **Everything comes from the backend.** Hotels, prices, destinations, deals, plans, quiz options, reviews, FAQ and
+  legal pages are served by `/api/*` route handlers over `@wayfin/backend`. Mobile will call the same routes. Only button
+  and label text lives in `@wayfin/i18n`.
+- **Supplier:** `createMockSupplier()` returns LiteAPI-shaped responses run through the same `mapRates` mapper a real
+  supplier (LiteAPI, GTBeds) would use. Swap it in `getSupplier()`.
+- **Member prices are hidden on the server.** `/api/stays` and `/api/rates` drop `memberTotal` unless the request has a
+  member session cookie (mock: set by `/api/session` on subscribe).
+- **Caching:** RTK Query in the browser; listings and hotel pages are statically generated and revalidated.
+  Next step: a Redis cache wrapped around `getSupplier()` so repeated searches don't hit the supplier.
+- **Demo deploys are `noindex`.** Set `WAYFIN_NOINDEX=0` and `NEXT_PUBLIC_SITE_URL` for a real launch.
+- **Tests:** `pnpm test` (Vitest + Testing Library); `pnpm e2e` runs Playwright on desktop-en, phone-ar and desktop-ar,
+  including axe WCAG 2.2 AA checks.
 
 ## Scripts
 

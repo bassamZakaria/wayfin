@@ -10,9 +10,13 @@ Status: scaffold done 25 Nov 2026. Everything below builds on it.
 - [x] Visa-ready mode (refundable only) + printable embassy confirmation on web
 - [x] CI, Firestore rules, seed script
 
-## Now: website phase — see docs/superpowers/specs/2026-11-25-website-design.md (MUI, Arabic RTL, supplier connector). Admin (packages, users) is phase 2, mobile (React Native Paper) phase 3.
+## Done 25 Nov: website phase (MUI, Arabic RTL, backend-driven content, mock LiteAPI supplier, e2e + axe).
+
+## Was: website phase — see docs/superpowers/specs/2026-11-25-website-design.md (MUI, Arabic RTL, supplier connector). Admin (packages, users) is phase 2, mobile (React Native Paper) phase 3.
 
 ## Next (in order)
+0. [ ] Admin phase: users, bookings, packages (deals) editor writing to the content store; then mobile with React Native Paper on the same /api routes
+0. [ ] Redis cache around getSupplier() (rates ~10 min, hotel content ~1 day, in-flight request sharing)
 1. [ ] Deploy web + admin to Vercel in mock mode; record the demo (docs/VIDEO.md)
 2. [ ] Persist session (plan, quiz) and mock bookings to localStorage / AsyncStorage so demos survive reloads
 3. [ ] Mobile: onboarding quiz + sign-in screens (port from web, reuse `@wayfin/core` quiz logic)
