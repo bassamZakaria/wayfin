@@ -1,4 +1,5 @@
-import { Locale, type Filters, type RateOffer, type StayOffer } from "@wayfin/types";
+import { Locale, type Filters, type Hotel, type RateOffer, type StayOffer, type StaySearch } from "@wayfin/types";
+import { nightsBetween } from "./dates";
 import { savingPercent } from "./pricing";
 
 export const priceOf = (rate: RateOffer): number => rate.memberTotal ?? rate.publicTotal;
@@ -42,3 +43,19 @@ export const stayPriceBounds = (offers: StayOffer[]): { min: number; max: number
 
 const LOCALE_TAGS: Record<Locale, string> = { [Locale.Ar]: "ar-EG-u-nu-latn", [Locale.En]: "en-US" };
 export const localeTag = (l: Locale): string => LOCALE_TAGS[l];
+
+export const stayFromHotel = (h: Hotel, q: StaySearch): StayOffer | null => {
+  const nights = nightsBetween(q.checkIn, q.checkOut);
+  const party = q.travellers.adults + q.travellers.children;
+  const rates = h.rooms
+    .filter((r) => r.maxGuests * q.travellers.rooms >= party)
+    .map((r): RateOffer => ({
+      offerId: r.id, roomName: r.name, refundable: r.refundable, currency: "USD",
+      publicTotal: r.publicNightly * nights * q.travellers.rooms,
+      memberTotal: r.memberNightly * nights * q.travellers.rooms,
+    }));
+  const best = cheapest(rates);
+  if (!best || nights <= 0) return null;
+  const { rooms: _rooms, ...hotel } = h;
+  return { hotel, nights, best, rates };
+};

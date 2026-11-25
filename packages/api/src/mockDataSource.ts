@@ -6,11 +6,32 @@ import { newId } from "./ids";
 const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 const code = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 
+export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
+const STORAGE_KEY = "wayfin:v1";
+type Persisted = { bookings: Booking[]; profiles: UserProfile[] };
+
+const load = (storage?: KeyValueStorage): Persisted => {
+  try {
+    const raw = storage?.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Persisted) : { bookings: [], profiles: [] };
+  } catch {
+    return { bookings: [], profiles: [] };
+  }
+};
+
 /** In-memory backend over the seed data. Good for demos, tests and offline dev. */
-export const createMockDataSource = (): DataSource => {
+export const createMockDataSource = ({ storage }: { storage?: KeyValueStorage } = {}): DataSource => {
   const hotels = new Map(seedHotels.map((h) => [h.id, JSON.parse(JSON.stringify(h)) as Hotel]));
-  const bookings = new Map<string, Booking>();
-  const profiles = new Map<string, UserProfile>();
+  const saved = load(storage);
+  const bookings = new Map<string, Booking>(saved.bookings.map((b) => [b.id, b]));
+  const profiles = new Map<string, UserProfile>(saved.profiles.map((p) => [p.uid, p]));
+  const persist = () => {
+    try {
+      storage?.setItem(STORAGE_KEY, JSON.stringify({ bookings: [...bookings.values()], profiles: [...profiles.values()] }));
+    } catch {
+      return;
+    }
+  };
 
   return {
     async listDestinations() { await delay(); return [...destinations].sort((a, b) => a.trendingRank - b.trendingRank); },
@@ -29,6 +50,7 @@ export const createMockDataSource = (): DataSource => {
       await delay();
       const b: Booking = { ...input, id: newId(), status: "confirmed", createdAt: new Date().toISOString(), voucherCode: `WF-${code()}`, pin: String(Math.floor(1000 + Math.random() * 9000)) };
       bookings.set(b.id, b);
+      persist();
       return b;
     },
     async updateBookingStatus(id, status) {
@@ -36,10 +58,11 @@ export const createMockDataSource = (): DataSource => {
       if (!b) throw new Error(`Booking ${id} not found`);
       const next = { ...b, status };
       bookings.set(id, next);
+      persist();
       return next;
     },
     async upsertHotel(h: Hotel) { hotels.set(h.id, h); return h; },
     async getProfile(uid) { return profiles.get(uid) ?? null; },
-    async saveProfile(p) { profiles.set(p.uid, p); return p; },
+    async saveProfile(p) { profiles.set(p.uid, p); persist(); return p; },
   };
 };

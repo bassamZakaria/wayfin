@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Locale, type HotelContent, type RateOffer, type StayOffer } from "@wayfin/types";
-import { applyStayFilters, formatMoney, localeTag, priceOf, stayPriceBounds, staySaving } from "./index";
+import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving } from "./index";
 
 const content = (id: string, stars = 4, name = `Hotel ${id}`): HotelContent => ({
   id, destinationId: "ist", name, stars, address: "x", about: "x", images: ["https://example.com/a.jpg"], amenities: [],
@@ -58,5 +58,26 @@ describe("locale money", () => {
   });
   it("maps English to en-US", () => {
     expect(localeTag(Locale.En)).toBe("en-US");
+  });
+});
+
+describe("stayFromHotel", () => {
+  const hotel = {
+    id: "h1", destinationId: "ist", name: "Sura", stars: 5, address: "x", about: "x", images: ["https://example.com/a.jpg"], amenities: [],
+    rooms: [
+      { id: "r1", name: "Double", refundable: false, publicNightly: 11_000, memberNightly: 9_000, maxGuests: 2 },
+      { id: "r2", name: "Family", refundable: true, publicNightly: 20_000, memberNightly: 17_000, maxGuests: 4 },
+    ],
+  };
+  const q = { destinationId: "ist", checkIn: "2027-03-10", checkOut: "2027-03-14", travellers: { adults: 2, children: 0, rooms: 1 }, locale: Locale.En };
+
+  it("prices the same as bestOffer for the stay", () => {
+    const stay = stayFromHotel(hotel, q);
+    const offer = bestOffer(hotel, 4, q.travellers);
+    expect(stay?.best).toMatchObject({ publicTotal: offer?.publicTotal, memberTotal: offer?.memberTotal, offerId: "r1" });
+    expect(stay?.rates).toHaveLength(2);
+  });
+  it("returns null when no room fits the party", () => {
+    expect(stayFromHotel(hotel, { ...q, travellers: { adults: 9, children: 0, rooms: 1 } })).toBeNull();
   });
 });
