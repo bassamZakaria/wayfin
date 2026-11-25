@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { makeStore, sessionActions, useAppDispatch, useAppSelector, useMemberSessionQuery, type AppStore } from "@wayfin/api";
+import { makeStore, sessionActions, useAppDispatch, useMemberSessionQuery, type AppStore } from "@wayfin/api";
 import type { AuthClient, AuthUser } from "@wayfin/auth";
 import { getAuthClient, getDataSource } from "@/lib/backend";
 
@@ -19,8 +19,7 @@ export const useAuth = (): AuthCtx => {
 const SessionSync = () => {
   const dispatch = useAppDispatch();
   const { data } = useMemberSessionQuery();
-  const uid = useAppSelector((s) => s.session.uid);
-  useEffect(() => { if (data) dispatch(sessionActions.setPlan(data.plan)); }, [data, uid, dispatch]);
+  useEffect(() => { if (data) dispatch(sessionActions.setPlan(data.plan)); }, [data, dispatch]);
   return null;
 };
 

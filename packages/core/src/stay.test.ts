@@ -104,6 +104,11 @@ describe("forGuests", () => {
   });
 });
 
+  it("never leaks a member price when a hotel has no rates", () => {
+    const only = rate({ memberTotal: 300 });
+    expect(JSON.stringify(forGuests({ hotel: content("h"), nights: 1, best: only, rates: [] }))).not.toContain("memberTotal");
+  });
+
 describe("formatIsoDate", () => {
   it("formats a date-only string without shifting the day", () => {
     expect(formatIsoDate("2027-03-10", Locale.En, { month: "short", day: "numeric" })).toBe("Mar 10");

@@ -43,6 +43,14 @@ describe("persisted mock data source", () => {
     await createMockDataSource({ storage }).createBooking(input);
     expect(await createMockDataSource({ storage }).listBookings("u1")).toHaveLength(1);
   });
+  it("keeps the valid bookings when one saved row no longer matches the schema", async () => {
+    const storage = memory();
+    await createMockDataSource({ storage }).createBooking(input);
+    const saved = JSON.parse(storage.getItem("wayfin:v1") ?? "{}");
+    saved.bookings.push({ ...saved.bookings[0], id: "old", travellers: { adults: 12, children: 0, rooms: 1 } });
+    storage.setItem("wayfin:v1", JSON.stringify(saved));
+    expect(await createMockDataSource({ storage }).listBookings("u1")).toHaveLength(1);
+  });
   it("still works when storage throws (private mode)", async () => {
     const broken = { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); } };
     const ds = createMockDataSource({ storage: broken });

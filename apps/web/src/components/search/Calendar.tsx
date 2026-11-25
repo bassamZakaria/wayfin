@@ -4,8 +4,8 @@ import { Box, IconButton, Stack, Typography } from "@mui/material";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { formatIsoDate, monthGrid } from "@wayfin/core";
-import { Locale } from "@wayfin/types";
+import { addDays, formatIsoDate, monthGrid } from "@wayfin/core";
+import { Locale, MAX_STAY_NIGHTS } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { DirIcon } from "../DirIcon";
 
@@ -13,6 +13,8 @@ const SATURDAY = 6;
 const SUNDAY = 0;
 const DAYS_IN_WEEK = 7;
 const MONTHS_IN_YEAR = 12;
+
+enum Picking { CheckIn = "checkIn", CheckOut = "checkOut" }
 
 type Props = { today: string; checkIn?: string; checkOut?: string; autoFocus?: boolean; onChange: (range: { checkIn: string; checkOut?: string }) => void };
 
@@ -36,11 +38,13 @@ export const Calendar = ({ today, checkIn, checkOut, autoFocus, onChange }: Prop
     const m = month + delta;
     return { year: year + Math.floor(m / MONTHS_IN_YEAR), month: ((m % MONTHS_IN_YEAR) + MONTHS_IN_YEAR) % MONTHS_IN_YEAR };
   });
-  const picking = checkIn && !checkOut ? "checkOut" : "checkIn";
-  const pick = (iso: string) => (picking === "checkOut" && checkIn && iso > checkIn ? onChange({ checkIn, checkOut: iso }) : onChange({ checkIn: iso }));
+  const picking = checkIn && !checkOut ? Picking.CheckOut : Picking.CheckIn;
+  const lastCheckOut = picking === Picking.CheckOut && checkIn ? addDays(checkIn, MAX_STAY_NIGHTS) : null;
+  const pick = (iso: string) => (picking === Picking.CheckOut && checkIn && iso > checkIn ? onChange({ checkIn, checkOut: iso }) : onChange({ checkIn: iso }));
   const weeks = Array.from({ length: Math.ceil(grid.length / DAYS_IN_WEEK) }, (_, w) => grid.slice(w * DAYS_IN_WEEK, w * DAYS_IN_WEEK + DAYS_IN_WEEK));
   const isCurrentMonth = `${view.year}-${String(view.month + 1).padStart(2, "0")}` <= today.slice(0, 7);
 
+  // shortcut: every day is a Tab stop, add roving tabindex + arrow keys if usability testing asks for it
   return (
     <Box sx={{ bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: 3.5, p: 1.5 }}>
       <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 1 }}>
@@ -59,8 +63,8 @@ export const Calendar = ({ today, checkIn, checkOut, autoFocus, onChange }: Prop
                 if (!iso) return <td key={`e${di}`} />;
                 const edge = iso === checkIn || iso === checkOut;
                 const inside = !!checkIn && !!checkOut && iso > checkIn && iso < checkOut;
-                const past = iso < today;
-                const role = picking === "checkOut" && checkIn && iso > checkIn ? t("checkOut") : t("checkIn");
+                const past = iso < today || (!!lastCheckOut && iso > lastCheckOut);
+                const role = picking === Picking.CheckOut && checkIn && iso > checkIn ? t("checkOut") : t("checkIn");
                 return (
                   <Box component="td" key={iso} sx={{ p: 0.25 }}>
                     <Box

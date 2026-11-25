@@ -1,4 +1,4 @@
-import { AccountSnapshot, type Booking, type Destination, type Hotel, type Place, type UserProfile } from "@wayfin/types";
+import { Booking, UserProfile, type AccountSnapshot, type Destination, type Hotel, type Place } from "@wayfin/types";
 import type { DataSource } from "./dataSource";
 import { newId } from "./ids";
 
@@ -12,8 +12,11 @@ const cloneHotel = (h: Hotel): Hotel => JSON.parse(JSON.stringify(h)) as Hotel;
 const load = (storage?: KeyValueStorage): AccountSnapshot => {
   try {
     const raw = storage?.getItem(STORAGE_KEY);
-    const parsed = raw ? AccountSnapshot.safeParse(JSON.parse(raw)) : null;
-    return parsed?.success ? parsed.data : { bookings: [], profiles: [] };
+    const data: { bookings?: unknown[]; profiles?: unknown[] } = raw ? JSON.parse(raw) : {};
+    return {
+      bookings: (data.bookings ?? []).flatMap((b) => { const r = Booking.safeParse(b); return r.success ? [r.data] : []; }),
+      profiles: (data.profiles ?? []).flatMap((p) => { const r = UserProfile.safeParse(p); return r.success ? [r.data] : []; }),
+    };
   } catch {
     return { bookings: [], profiles: [] };
   }

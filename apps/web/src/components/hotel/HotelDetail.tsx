@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Box, Button, Grid, Paper, Rating, Skeleton, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Grid, Paper, Rating, Stack, Typography } from "@mui/material";
 import { Bathtub, Coffee, FitnessCenter, FreeBreakfast, Lock, LocalParking, Pool, Shower, Spa, Tv, Wifi, Kitchen, PlaceOutlined } from "@mui/icons-material";
 import type { SvgIconComponent } from "@mui/icons-material";
 import Image from "next/image";
@@ -9,7 +9,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { formatIsoDate, priceOf } from "@wayfin/core";
-import { useAppSelector, useDestinationViewsQuery, useStayRatesQuery } from "@wayfin/api";
+import { useAppSelector, useDestinationViewsQuery, useMemberSessionQuery, useStayRatesQuery } from "@wayfin/api";
 import { Plan, StaySearch, type Amenity, type HotelContent, type RateOffer } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { supportWhatsApp } from "@/lib/backend";
@@ -17,6 +17,7 @@ import { fromSearchParams, toBookUrl, toHotelUrl } from "@/lib/searchParams";
 import { useRouter } from "@/i18n/navigation";
 import { FinnSays } from "../Finn";
 import { ButtonLink } from "../links";
+import { Loading } from "../Loading";
 import { Money, useMoney } from "../Money";
 import { Paywall } from "../Paywall";
 import { useAuth } from "../Providers";
@@ -35,7 +36,9 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
   const money = useMoney();
   const locale = asLocale(useLocale());
   const params = useSearchParams();
-  const { user, ready } = useAuth();
+  const { user, ready: authReady } = useAuth();
+  const { isLoading: planLoading } = useMemberSessionQuery();
+  const ready = authReady && !planLoading;
   const router = useRouter();
   const { data: destinations } = useDestinationViewsQuery(locale);
   const city = destinations?.find((d) => d.id === hotel.destinationId)?.city ?? hotel.destinationId;
@@ -117,7 +120,7 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
           ) : isError ? (
             <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t("results.retry")}</Button>}>{t("common.error")}</Alert>
           ) : isLoading || !offer ? (
-            <Skeleton variant="rounded" height={160} aria-label={t("hotel.loadingRates")} />
+            <Loading label={t("hotel.loadingRates")} height={160} />
           ) : (
             <Stack spacing={1.5}>
               {rate && (

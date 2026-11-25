@@ -50,6 +50,15 @@ describe("SearchWizard", () => {
     await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toMatch(/March 1, 2027/));
   });
 
+  it("does not offer check-out days beyond 30 nights", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SearchWizard open onClose={() => {}} today="2027-03-01" initialStep={WizardStep.When} />);
+    await user.click(screen.getByRole("button", { name: /Choose .*March 1, 2027 as check-in/ }));
+    await user.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByRole("button", { name: /April 1, 2027/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /March 31, 2027|April 1, 2027/ })).toBeDefined();
+  });
+
   it("starts the Arabic week on Saturday", async () => {
     const { store } = renderWithProviders(<SearchWizard open onClose={() => {}} today="2027-03-01" initialStep={WizardStep.When} />, { locale: Locale.Ar });
     expect(store).toBeDefined();

@@ -2,9 +2,10 @@
 
 import { Alert, Box, Button, Grid, Paper, Skeleton, Stack, Switch, Typography } from "@mui/material";
 import { Tune } from "@mui/icons-material";
+import { visuallyHidden } from "@mui/utils";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { applyStayFilters, formatIsoDate, nightsBetween, stayPriceBounds } from "@wayfin/core";
 import { searchActions, useAppDispatch, useAppSelector, useDestinationViewsQuery, useSearchStaysQuery } from "@wayfin/api";
@@ -42,7 +43,10 @@ export const Results = () => {
     dispatch(searchActions.setTravellers(s.travellers));
   }, [dispatch, key, label]);
 
+  const priced = useRef(`${key}|${plan}`);
   useEffect(() => {
+    if (priced.current === `${key}|${plan}`) return;
+    priced.current = `${key}|${plan}`;
     dispatch(searchActions.setFilters({ priceMin: undefined, priceMax: undefined }));
   }, [dispatch, key, plan]);
 
@@ -61,7 +65,7 @@ export const Results = () => {
 
   const fmt = (iso: string) => formatIsoDate(iso, locale, { month: "short", day: "numeric" });
   const place = destinations?.find((d) => d.id === q.destinationId)?.city ?? label ?? q.destinationId;
-  const summary = `${t("search.range", { start: fmt(q.checkIn), end: fmt(q.checkOut), nights: nightsBetween(q.checkIn, q.checkOut) })} · ${t("search.partySummary", { adults: q.travellers.adults + q.travellers.children, rooms: q.travellers.rooms })}`;
+  const summary = `${t("search.range", { start: fmt(q.checkIn), end: fmt(q.checkOut), nights: nightsBetween(q.checkIn, q.checkOut) })} · ${t("search.partySummary", q.travellers)}`;
 
   return (
     <Stack spacing={2}>
@@ -85,7 +89,8 @@ export const Results = () => {
       {isError ? (
         <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()} disabled={isFetching}>{t("results.retry")}</Button>}>{t("results.error")}</Alert>
       ) : isLoading ? (
-        <Grid container spacing={2} aria-busy="true" aria-label={t("results.loading")}>
+        <Grid container spacing={2} role="status">
+          <Box component="span" sx={visuallyHidden}>{t("results.loading")}</Box>
           {Array.from({ length: SKELETONS }, (_, i) => <Grid key={i} size={{ xs: 12, md: 6 }}><Skeleton variant="rounded" height={280} sx={{ borderRadius: 5.5 }} /></Grid>)}
         </Grid>
       ) : (

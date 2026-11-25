@@ -46,7 +46,7 @@
     "rooms": "غرف",
     "moreRoomsNeedAccount": "أكتر من غرفة محتاج حساب",
     "range": "{start} إلى {end} · {nights, plural, one {ليلة واحدة} two {ليلتين} few {# ليالي} many {# ليلة} other {# ليلة}}",
-    "partySummary": "{adults, plural, one {بالغ واحد} two {2 بالغين} few {# بالغين} many {# بالغ} other {# بالغ}} · {rooms, plural, one {غرفة واحدة} two {غرفتين} few {# غرف} many {# غرفة} other {# غرفة}}",
+    "partySummary": "{adults, plural, one {بالغ واحد} two {اتنين بالغين} few {# بالغين} many {# بالغ} other {# بالغ}}{children, plural, =0 {} one { · طفل واحد} two { · طفلين} few { · # أطفال} many { · # طفل} other { · # طفل}} · {rooms, plural, one {غرفة واحدة} two {غرفتين} few {# غرف} many {# غرفة} other {# غرفة}}",
     "clear": "مسح",
     "next": "التالي",
     "search": "ابحث",
@@ -119,7 +119,7 @@
     "gallery": "صورة {index} من {count}",
     "loadingRates": "بنشوف الأسعار في تواريخك",
     "noRooms": "مفيش غرف فاضية في التواريخ دي.",
-    "stars": "فندق {count} نجوم"
+    "stars": "{count, plural, one {فندق نجمة واحدة} two {فندق نجمتين} few {فندق {count} نجوم} many {فندق {count} نجمة} other {فندق {count} نجمة}}"
   },
   "amenity": {
     "spa": "سبا",

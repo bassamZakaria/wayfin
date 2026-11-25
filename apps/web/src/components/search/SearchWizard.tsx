@@ -3,7 +3,7 @@
 import { Autocomplete, Box, Button, Dialog, DialogContent, Drawer, IconButton, Stack, TextField, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { Close } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { formatIsoDate, nightsBetween } from "@wayfin/core";
 import { searchActions, useAppDispatch, useAppSelector, useBackendPlacesQuery } from "@wayfin/api";
 import type { Place, SearchQuery } from "@wayfin/types";
@@ -41,6 +41,7 @@ export const SearchWizard = ({ open, onClose, today = localToday(), initialStep 
   const [step, setStep] = useState(initialStep);
   const [text, setText] = useState("");
   const [focusCalendar, setFocusCalendar] = useState(false);
+  const titleId = useId();
   const destId = destination?.id;
   const destLabel = destination?.label;
   useEffect(() => {
@@ -68,7 +69,7 @@ export const SearchWizard = ({ open, onClose, today = localToday(), initialStep 
   const body = (
     <Stack sx={{ gap: 2, p: { xs: 2, md: 3 }, minHeight: { md: 520 } }}>
       <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-        <FinnSays>{bubble}</FinnSays>
+        <FinnSays id={titleId}>{bubble}</FinnSays>
         <IconButton onClick={onClose} aria-label={t("close")}><Close /></IconButton>
       </Stack>
 
@@ -83,7 +84,7 @@ export const SearchWizard = ({ open, onClose, today = localToday(), initialStep 
           onInputChange={(_e, v) => setText(v)}
           onChange={(_e, p) => {
             if (!p) return;
-            dispatch(searchActions.setWhere({ id: p.destinationId, label: p.kind === "city" ? p.label : `${p.label}` }));
+            dispatch(searchActions.setWhere({ id: p.destinationId, label: p.label }));
             setStep(WizardStep.When);
             setFocusCalendar(true);
           }}
@@ -137,11 +138,11 @@ export const SearchWizard = ({ open, onClose, today = localToday(), initialStep 
   );
 
   return phone ? (
-    <Drawer anchor="bottom" open={open} onClose={onClose} slotProps={{ paper: { sx: { borderStartStartRadius: 22, borderStartEndRadius: 22, maxHeight: "92vh" }, "aria-label": t("whereTitle") } }}>
+    <Drawer anchor="bottom" open={open} onClose={onClose} slotProps={{ paper: { sx: { borderStartStartRadius: 22, borderStartEndRadius: 22, maxHeight: "92vh" }, role: "dialog", "aria-modal": true, "aria-labelledby": titleId } }}>
       {body}
     </Drawer>
   ) : (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" slotProps={{ paper: { "aria-label": t("whereTitle") } }}>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" aria-labelledby={titleId}>
       <DialogContent sx={{ p: 0 }}>{body}</DialogContent>
     </Dialog>
   );

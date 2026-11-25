@@ -1,7 +1,8 @@
 "use client";
 
-import { Avatar, Box, Button, Divider, List, ListItemButton, ListItemText, ListSubheader, Paper, Stack, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Button, Divider, List, ListItemButton, ListItemText, ListSubheader, Paper, Stack, Typography } from "@mui/material";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { Locale, PageSlug, Plan } from "@wayfin/types";
 import { useAppSelector, useSetMemberSessionMutation } from "@wayfin/api";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -18,8 +19,10 @@ export const Profile = () => {
   const router = useRouter();
   const plan = useAppSelector((s) => s.session.plan);
   const [setSession] = useSetMemberSessionMutation();
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const signOut = async () => {
-    await setSession(Plan.enum.free);
+    const res = await setSession(Plan.enum.free);
+    if ("error" in res) return setSignOutFailed(true);
     await client.signOut();
     router.push("/");
   };
@@ -56,6 +59,7 @@ export const Profile = () => {
           </List>
         </Paper>
       ))}
+      {signOutFailed && <Alert severity="error">{t("common.error")}</Alert>}
       {ready && (user && !user.isAnonymous ? (
         <Button color="error" variant="outlined" onClick={() => void signOut()}>{t("profile.signOut")}</Button>
       ) : (

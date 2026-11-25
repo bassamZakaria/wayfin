@@ -1,6 +1,5 @@
-.skip-link { position: absolute; inset-inline-start: 16px; top: -48px; z-index: 100; padding: 8px 12px; border-radius: 8px; background: #fff; color: inherit; }
+.skip-link { position: absolute; inset-inline-start: 16px; top: -48px; z-index: 100; padding: 8px 12px; border-radius: 8px; color: inherit; }
 .skip-link:focus { top: 12px; }
 @media (max-width: 899px) { html { scroll-padding-bottom: 220px; } }
-:focus-visible { outline: 3px solid #7A3E9D; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media print { header, footer, nav, .no-print { display: none !important; } }

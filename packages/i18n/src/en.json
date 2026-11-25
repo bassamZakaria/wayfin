@@ -46,7 +46,7 @@
     "rooms": "Rooms",
     "moreRoomsNeedAccount": "More rooms need an account",
     "range": "{start} to {end} · {nights, plural, one {# night} other {# nights}}",
-    "partySummary": "{adults, plural, one {# adult} other {# adults}} · {rooms, plural, one {# room} other {# rooms}}",
+    "partySummary": "{adults, plural, one {# adult} other {# adults}}{children, plural, =0 {} one { · # child} other { · # children}} · {rooms, plural, one {# room} other {# rooms}}",
     "clear": "Clear",
     "next": "Next",
     "search": "Search",

@@ -30,7 +30,7 @@ export const Voucher = ({ id }: { id: string }) => {
     [t("trip.pin"), booking.pin],
     [t("trip.leadGuest"), booking.leadGuest],
     [t("trip.dates"), `${fmt(booking.checkIn)} → ${fmt(booking.checkOut)}`],
-    [t("trip.guests"), t("search.partySummary", { adults: booking.travellers.adults + booking.travellers.children, rooms: booking.travellers.rooms })],
+    [t("trip.guests"), t("search.partySummary", booking.travellers)],
   ];
 
   return (

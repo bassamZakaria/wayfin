@@ -62,8 +62,8 @@ export const stayFromHotel = (h: Hotel, q: StaySearch): StayOffer | null => {
 
 export const forGuests = (o: StayOffer): StayOffer => {
   const rates = o.rates.map(({ memberTotal: _m, ...r }) => r);
-  const best = cheapest(rates) ?? rates[0];
-  return best ? { ...o, best, rates } : o;
+  const { memberTotal: _m, ...fallback } = o.best;
+  return { ...o, best: cheapest(rates) ?? fallback, rates };
 };
 
 export const formatIsoDate = (iso: string, locale: Locale, opts: Intl.DateTimeFormatOptions): string =>
