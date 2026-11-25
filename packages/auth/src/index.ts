@@ -41,10 +41,30 @@ export const createFirebaseAuthClient = (app: FirebaseApp, auth: Auth = getAuth(
 };
 
 /** No-backend auth for demos, tests and preview deploys without Firebase keys. */
-export const createMockAuthClient = (opts: { admin?: boolean } = {}): AuthClient => {
-  let user: AuthUser | null = null;
+type AuthStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+const AUTH_KEY = "wayfin:auth";
+
+const readUser = (storage?: AuthStorage): AuthUser | null => {
+  try {
+    const raw = storage?.getItem(AUTH_KEY);
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const createMockAuthClient = (opts: { admin?: boolean; storage?: AuthStorage } = {}): AuthClient => {
+  let user: AuthUser | null = readUser(opts.storage);
   const subs = new Set<(u: AuthUser | null) => void>();
-  const set = (u: AuthUser | null) => { user = u; subs.forEach((s) => s(u)); return u; };
+  const save = (u: AuthUser | null) => {
+    try {
+      if (u) opts.storage?.setItem(AUTH_KEY, JSON.stringify(u));
+      else opts.storage?.removeItem(AUTH_KEY);
+    } catch {
+      return;
+    }
+  };
+  const set = (u: AuthUser | null) => { user = u; save(u); subs.forEach((s) => s(u)); return u; };
   const fake = (email?: string, name?: string): AuthUser => ({
     uid: `mock-${(email ?? "guest").replace(/\W/g, "")}`, email, displayName: name ?? email?.split("@")[0],
     isAnonymous: !email, isAdmin: opts.admin ?? false,

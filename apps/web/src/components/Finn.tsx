@@ -1,11 +1,14 @@
+import { Box, Paper, Stack } from "@mui/material";
+import type { ReactNode } from "react";
 import { FINN_VIEWBOX, finnShapes } from "@wayfin/ui";
 
-/** Shared mascot data rendered with DOM svg. Mobile renders the same data with react-native-svg. */
+const SLEEPY_PUPIL = 4;
+
 export const Finn = ({ size = 56, sleepy = false }: { size?: number; sleepy?: boolean }) => (
-  <svg viewBox={FINN_VIEWBOX} width={size} height={(size * 96) / 120} aria-hidden="true" className={sleepy ? "opacity-80" : ""}>
+  <svg viewBox={FINN_VIEWBOX} width={size} height={(size * 96) / 120} aria-hidden="true" style={{ flex: "none" }}>
     {finnShapes.map((s, i) =>
       s.kind === "circle" ? (
-        <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill={sleepy && i === 4 ? "transparent" : s.fill} />
+        <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill={sleepy && i === SLEEPY_PUPIL ? "transparent" : s.fill} />
       ) : (
         <path key={i} d={s.d} fill={s.fill} stroke={"stroke" in s ? s.stroke : undefined} strokeWidth={"strokeWidth" in s ? s.strokeWidth : undefined} strokeLinecap="round" />
       ),
@@ -13,9 +16,11 @@ export const Finn = ({ size = 56, sleepy = false }: { size?: number; sleepy?: bo
   </svg>
 );
 
-export const FinnSays = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex items-center gap-3">
+export const FinnSays = ({ children }: { children: ReactNode }) => (
+  <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-end" }}>
     <Finn size={44} />
-    <p className="rounded-2xl rounded-bl-sm bg-surface px-4 py-2 text-sm text-ink shadow-sm" aria-live="polite">{children}</p>
-  </div>
+    <Paper variant="outlined" sx={{ px: 2, py: 1, borderRadius: 3.5, borderEndStartRadius: 4 }}>
+      <Box component="p" aria-live="polite" sx={{ m: 0, fontSize: 14 }}>{children}</Box>
+    </Paper>
+  </Stack>
 );
