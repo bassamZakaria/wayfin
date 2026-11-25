@@ -19,7 +19,7 @@ export const Finn = ({ size = 56, sleepy = false }: { size?: number; sleepy?: bo
 export const FinnSays = ({ children }: { children: ReactNode }) => (
   <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-end" }}>
     <Finn size={44} />
-    <Paper variant="outlined" sx={{ px: 2, py: 1, borderRadius: 3.5, borderEndStartRadius: 4 }}>
+    <Paper variant="outlined" sx={{ px: 2, py: 1, borderRadius: 3.5, borderEndStartRadius: 1 }}>
       <Box component="p" aria-live="polite" sx={{ m: 0, fontSize: 14 }}>{children}</Box>
     </Paper>
   </Stack>

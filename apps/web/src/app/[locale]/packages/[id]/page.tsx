@@ -56,7 +56,7 @@ export default async function PackagePage({ params }: Props) {
       <Grid size={{ xs: 12, md: 5 }}>
         <Paper variant="outlined" sx={{ p: 2.5, position: { md: "sticky" }, top: 16 }}>
           <Stack spacing={2}>
-            <Paper variant="outlined" sx={{ display: "flex", overflow: "hidden", borderRadius: 4 }}>
+            <Paper variant="outlined" sx={{ display: "flex", overflow: "hidden", borderRadius: 5.5 }}>
               <Stack sx={{ flex: 1, p: 2 }}>
                 <Typography variant="caption" color="text.secondary">{t("packages.nights", { nights: p.nights })}</Typography>
                 <Typography sx={{ fontWeight: 700, color: "success.main" }}>{t("price.youSave", { amount: formatMoney(p.publicTotal - p.priceTotal, p.currency, localeTag(locale)) })}</Typography>

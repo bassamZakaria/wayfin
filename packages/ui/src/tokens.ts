@@ -14,7 +14,11 @@ export const colors = {
   canvas: "#F4FAFB",
   line: "#E2EAEC",
   success: "#2E8B7A",
+  successInk: "#1E6B5E",
+  successSoft: "#E6F4EF",
   danger: "#C2410C",
+  dangerInk: "#9A3412",
+  dangerSoft: "#FBEAE3",
   star: "#E9A23B",
 } as const;
 

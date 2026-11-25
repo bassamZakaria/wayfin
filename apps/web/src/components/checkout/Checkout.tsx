@@ -84,7 +84,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
     <Stack spacing={3} sx={{ maxWidth: 720 }}>
       <Typography variant="h1" sx={{ fontSize: 28 }}>{t("checkout.title")}</Typography>
       <Paper variant="outlined" sx={{ p: 2, display: "flex", gap: 2 }}>
-        <Box sx={{ position: "relative", width: 96, height: 96, flex: "none", borderRadius: 3, overflow: "hidden" }}>
+        <Box sx={{ position: "relative", width: 96, height: 96, flex: "none", borderRadius: 3.5, overflow: "hidden" }}>
           <Image src={hotel.images[0] ?? ""} alt="" fill sizes="96px" style={{ objectFit: "cover" }} />
         </Box>
         <Stack sx={{ gap: 0.5, minWidth: 0 }}>

@@ -16,3 +16,5 @@ android
 next-env.d.ts
 *.tsbuildinfo
 .superpowers/
+apps/web/test-results/
+apps/web/playwright-report/

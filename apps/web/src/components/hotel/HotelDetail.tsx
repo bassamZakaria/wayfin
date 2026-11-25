@@ -61,7 +61,7 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
 
   return (
     <Box sx={{ pb: 12 }}>
-      <Box component="ul" aria-label={hotel.name} sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gridAutoFlow: "column", gridAutoColumns: { xs: "100%", md: "60%" }, gap: 1, overflowX: "auto", scrollSnapType: "x mandatory", borderRadius: 5.5 }}>
+      <Box component="ul" tabIndex={0} aria-label={hotel.name} sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gridAutoFlow: "column", gridAutoColumns: { xs: "100%", md: "60%" }, gap: 1, overflowX: "auto", scrollSnapType: "x mandatory", borderRadius: 5.5 }}>
         {hotel.images.map((src, i) => (
           <Box component="li" key={src} sx={{ position: "relative", height: { xs: 240, md: 380 }, scrollSnapAlign: "start" }}>
             <Image src={src} alt={t("hotel.gallery", { index: i + 1, count: hotel.images.length })} fill sizes="(min-width: 900px) 60vw, 100vw" style={{ objectFit: "cover" }} priority={i === 0} />
@@ -116,7 +116,7 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
                   <Stack sx={{ flex: 1, p: 2, gap: 0.5 }}>
                     <Typography variant="caption" color="text.secondary">{t("price.memberPrice")} · {t("price.nights", { nights: offer.nights })}</Typography>
                     {rate.memberTotal !== undefined ? (
-                      <Typography sx={{ fontSize: 22, fontWeight: 700, color: "success.main" }}>{t("price.youSave", { amount: money(rate.publicTotal - rate.memberTotal) })}</Typography>
+                      <Typography sx={{ fontSize: 22, fontWeight: 700, color: "success.dark" }}>{t("price.youSave", { amount: money(rate.publicTotal - rate.memberTotal) })}</Typography>
                     ) : (
                       <Typography sx={{ fontWeight: 600, color: "secondary.main" }}>{t("price.reveal")}</Typography>
                     )}

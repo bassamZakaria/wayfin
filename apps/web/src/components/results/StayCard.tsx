@@ -5,12 +5,13 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { staySaving } from "@wayfin/core";
 import type { StayOffer } from "@wayfin/types";
+import { colors } from "@wayfin/ui";
 import { CardLink } from "../links";
 import { TicketStub } from "../TicketStub";
 
 export const RefundChip = ({ refundable }: { refundable: boolean }) => {
   const t = useTranslations("price");
-  return <Chip size="small" label={refundable ? t("refundable") : t("nonRefundable")} sx={{ bgcolor: refundable ? "#E6F4EF" : "#FBEAE3", color: refundable ? "success.main" : "error.main", fontWeight: 500, alignSelf: "flex-start" }} />;
+  return <Chip size="small" label={refundable ? t("refundable") : t("nonRefundable")} sx={{ bgcolor: refundable ? colors.successSoft : colors.dangerSoft, color: refundable ? colors.successInk : colors.dangerInk, fontWeight: 500, alignSelf: "flex-start" }} />;
 };
 
 export const StayCard = ({ offer, href }: { offer: StayOffer; href: string }) => {

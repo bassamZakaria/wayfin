@@ -58,7 +58,7 @@ export const Results = () => {
 
   return (
     <Stack spacing={2}>
-      <Paper variant="outlined" sx={{ borderRadius: 999, px: 2, py: 1, display: "flex", alignItems: "center", gap: 1.5 }}>
+      <Paper variant="outlined" sx={{ borderRadius: 5.5, px: 2, py: 1, display: "flex", alignItems: "center", gap: 1.5 }}>
         <Button onClick={() => setWizardOpen(true)} sx={{ flex: 1, justifyContent: "flex-start", textAlign: "start", color: "text.primary" }} aria-label={t("results.editSearch")}>
           <Box>
             <Typography component="h1" sx={{ fontWeight: 600, fontSize: 16 }}>{parsed?.label ?? q.destinationId}</Typography>
@@ -80,7 +80,7 @@ export const Results = () => {
         <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()} disabled={isFetching}>{t("results.retry")}</Button>}>{t("results.error")}</Alert>
       ) : isLoading ? (
         <Grid container spacing={2} aria-busy="true" aria-label={t("results.loading")}>
-          {Array.from({ length: SKELETONS }, (_, i) => <Grid key={i} size={{ xs: 12, md: 6 }}><Skeleton variant="rounded" height={280} sx={{ borderRadius: 5 }} /></Grid>)}
+          {Array.from({ length: SKELETONS }, (_, i) => <Grid key={i} size={{ xs: 12, md: 6 }}><Skeleton variant="rounded" height={280} sx={{ borderRadius: 5.5 }} /></Grid>)}
         </Grid>
       ) : (
         <>

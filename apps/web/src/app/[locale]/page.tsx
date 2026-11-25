@@ -43,7 +43,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <Typography id="trending" variant="h2">{t("trending")}</Typography>
           <TextLink href="/destinations" sx={{ fontWeight: 600 }}>{t("seeAll")}</TextLink>
         </Stack>
-        <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gridAutoFlow: "column", gridAutoColumns: { xs: "85%", sm: "45%", md: "calc((100% - 32px) / 3)" }, gap: 2, overflowX: "auto", scrollSnapType: "x mandatory", pb: 1 }}>
+        <Box component="ul" tabIndex={0} aria-labelledby="trending" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gridAutoFlow: "column", gridAutoColumns: { xs: "85%", sm: "45%", md: "calc((100% - 32px) / 3)" }, gap: 2, overflowX: "auto", scrollSnapType: "x mandatory", pb: 1 }}>
           {destinations.map((d, i) => (
             <Box component="li" key={d.id} sx={{ scrollSnapAlign: "start" }}><DestinationCard d={d} cta={t("explore")} priority={i === 0} /></Box>
           ))}
@@ -67,7 +67,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <Typography id="how" variant="h2" sx={{ mb: 2 }}>{t("howTitle")}</Typography>
           <Box component="ol" sx={{ p: 0, m: 0, listStyle: "none", display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(4, 1fr)" }, gap: 2, counterReset: "step" }}>
             {how.sections.map((s) => (
-              <Box component="li" key={s.heading} sx={{ bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: 4, p: 2, counterIncrement: "step", "&::before": { content: "counter(step)", display: "inline-grid", placeItems: "center", width: 28, height: 28, borderRadius: "50%", bgcolor: "secondary.light", color: "primary.main", fontWeight: 700, mb: 1 } }}>
+              <Box component="li" key={s.heading} sx={{ bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: 5.5, p: 2.5, counterIncrement: "step", "&::before": { content: "counter(step)", display: "inline-grid", placeItems: "center", width: 28, height: 28, borderRadius: "50%", bgcolor: "secondary.light", color: "primary.main", fontWeight: 700, mb: 1 } }}>
                 <Typography component="h3" sx={{ fontWeight: 600 }}>{s.heading}</Typography>
                 <Typography variant="body2" color="text.secondary">{s.body}</Typography>
               </Box>

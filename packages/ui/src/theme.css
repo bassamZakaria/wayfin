@@ -11,7 +11,11 @@
   --color-canvas: #F4FAFB;
   --color-line: #E2EAEC;
   --color-success: #2E8B7A;
+  --color-success-ink: #1E6B5E;
+  --color-success-soft: #E6F4EF;
   --color-danger: #C2410C;
+  --color-danger-ink: #9A3412;
+  --color-danger-soft: #FBEAE3;
   --color-star: #E9A23B;
   --radius-card: 22px;
 }

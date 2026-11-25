@@ -222,9 +222,6 @@ importers:
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
-      '@tailwindcss/postcss':
-        specifier: ^4.3.5
-        version: 4.3.5
       '@testing-library/jest-dom':
         specifier: ^8.0.0
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(jsdom@26.1.0)(vite@8.3.8(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4)))
@@ -246,9 +243,6 @@ importers:
       jsdom:
         specifier: ^26.0.0
         version: 26.1.0
-      tailwindcss:
-        specifier: ^4.3.5
-        version: 4.3.5
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(jsdom@26.1.0)(vite@8.3.8(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4))
@@ -9077,7 +9071,7 @@ snapshots:
       postcss: 8.5.23
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
-      styled-jsx: 5.1.6(@babel/core@7.29.13)(react@19.3.0)
+      styled-jsx: 5.1.6(react@19.3.0)
     optionalDependencies:
       '@next/swc-darwin-arm64': 16.4.6
       '@next/swc-darwin-x64': 16.4.6
@@ -9788,6 +9782,12 @@ snapshots:
       react: 19.3.0
     optionalDependencies:
       '@babel/core': 7.29.13
+    optional: true
+
+  styled-jsx@5.1.6(react@19.3.0):
+    dependencies:
+      client-only: 0.0.1
+      react: 19.3.0
 
   stylis-plugin-rtl@2.1.1(stylis@4.4.0):
     dependencies:

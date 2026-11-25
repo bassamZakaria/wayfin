@@ -37,7 +37,7 @@ export const PlanPicker = ({ onSubscribed }: { onSubscribed?: () => void }) => {
     <Stack spacing={2}>
       <RadioGroup value={plan} onChange={(e) => setPlan(Plan.parse(e.target.value))} aria-label={t("title")}>
         {plans.map((p) => (
-          <Box key={p.id} sx={{ border: 2, borderColor: plan === p.id ? "primary.main" : "divider", borderRadius: 4, px: 2, py: 1, mb: 1.5, position: "relative" }}>
+          <Box key={p.id} sx={{ border: 2, borderColor: plan === p.id ? "primary.main" : "divider", borderRadius: 3.5, px: 2, py: 1, mb: 1.5, position: "relative" }}>
             <FormControlLabel
               value={p.id}
               control={<Radio />}
