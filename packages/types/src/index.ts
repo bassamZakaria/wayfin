@@ -164,3 +164,32 @@ export const Booking = z.object({
   roomName: z.string().optional(),
 });
 export type Booking = z.infer<typeof Booking>;
+
+export const Localized = z.object({ ar: z.string(), en: z.string() });
+export type Localized = z.infer<typeof Localized>;
+export const pick = (text: Localized, locale: Locale): string => text[locale];
+
+export enum PageSlug { HowItWorks = "how-it-works", Faq = "faq", About = "about", Privacy = "privacy", Terms = "terms", Membership = "membership" }
+export enum PackageExtra { AirportTransfer = "airport-transfer", Breakfast = "breakfast", VisaHelp = "visa-help", CityTour = "city-tour" }
+
+export type DestinationView = {
+  id: string; city: string; country: string; countryCode: string; imageUrl: string; blurb: string; trendingRank: number; hotelCount: number;
+};
+export type TravelPackage = {
+  id: string; destinationId: string; hotelId: string; title: string; summary: string; nights: number; extras: PackageExtra[];
+  priceTotal: number; publicTotal: number; currency: CurrencyCode; imageUrl: string; validFrom: string; validTo: string;
+};
+export type PlanView = { id: Plan; priceCents: number; perks: string[] };
+export type PageSection = { heading: string; body: string };
+export type ContentPage = { slug: PageSlug; title: string; intro: string; sections: PageSection[] };
+export type Promo = { id: string; text: string; href: string; endsAt: string };
+export type ReviewView = { name: string; stars: number; text: string };
+export type Option<T extends string> = { value: T; label: string };
+export type OnboardingContent = {
+  currencies: Option<CurrencyCode>[];
+  savingsByStay: { label: string; amountCents: number }[];
+  frequencies: Option<z.infer<typeof TravelFrequency>>[];
+  ages: Option<z.infer<typeof AgeBand>>[];
+  styles: Option<z.infer<typeof HotelStyle>>[];
+  reviews: ReviewView[];
+};

@@ -98,3 +98,5 @@ export const reviews = [
   { name: "Hala A.", stars: 5, text: "Found a quiet gem in Bodrum, and support sorted everything over a couple of WhatsApp messages." },
   { name: "Yasmine E.", stars: 5, text: "Exactly the room I asked for. Smooth, quick, and I saved enough to pay for the membership." },
 ];
+export * from "./content";
+export * from "./cms";
