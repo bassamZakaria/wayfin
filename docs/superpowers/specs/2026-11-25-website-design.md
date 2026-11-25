@@ -138,3 +138,19 @@ Octopus uses Azure.)
 ## Left to the builder
 Exact component breakdown, MUI component choices per screen, message keys, sample-JSON fixtures, PR slicing within
 the order above.
+
+## Addendum (25 Nov, approved by Bassam)
+1. **Palette = Octopus's** (from octopus.travel CSS): primary `#3B1244`, background `#F4FAFB`, secondary surface
+   `#EBF3F4`, text `#15100F`, muted `#70615C`; estimated from app screenshots: badge/stub `#7A3E9D`/`#F3EAF7`,
+   saving green `#2E8B7A`. Fonts: Funnel Sans (Latin) + Readex Pro (Arabic). Name, mascot (Finn) and copy stay ours.
+   Demo deploy is `noindex`.
+2. **No live LiteAPI client** (no key available): LiteAPI-shaped mock + mapper only.
+3. **Scope = the whole app on the web** (their web is only a download page) plus: destinations list, city page
+   listing hotels (no dates), packages list + detail + book, How it works, FAQ, membership pitch, About, Privacy,
+   Terms, WhatsApp support. ~20 screens.
+4. **Nothing static: all content comes from the backend** so mobile reuses it. Server package `@wayfin/backend`
+   holds the supplier (hotels, rates) and a `ContentStore` (destinations, packages, plans, onboarding quiz config,
+   reviews, pages, FAQ, promo banner) with localized `{ ar, en }` fields resolved per request. Mock store reads
+   `@wayfin/seed`; Firestore/admin later. Exposed as `/api/*` routes; server components call the same functions.
+   Only UI chrome (button/label text) lives in `packages/i18n`.
+5. Execution: native (built in this session), then the multi-agent review loop on the branch.
