@@ -58,6 +58,34 @@ export const SearchQuery = z.object({
 });
 export type SearchQuery = z.infer<typeof SearchQuery>;
 
+export enum Locale { Ar = "ar", En = "en" }
+export const DEFAULT_LOCALE = Locale.Ar;
+
+export const HotelContent = Hotel.omit({ rooms: true });
+export type HotelContent = z.infer<typeof HotelContent>;
+
+export const RateOffer = z.object({
+  offerId: z.string(),
+  roomName: z.string(),
+  boardName: z.string().optional(),
+  refundable: z.boolean(),
+  cancelUntil: z.string().optional(),
+  publicTotal: z.number().int().nonnegative(),
+  memberTotal: z.number().int().nonnegative().optional(),
+  currency: CurrencyCode,
+});
+export type RateOffer = z.infer<typeof RateOffer>;
+
+export type StayOffer = { hotel: HotelContent; nights: number; best: RateOffer; rates: RateOffer[] };
+
+export const StaySearch = SearchQuery.extend({ locale: z.enum(Locale) }).refine((q) => q.checkOut > q.checkIn, {
+  message: "checkOut must be after checkIn",
+  path: ["checkOut"],
+});
+export type StaySearch = z.infer<typeof StaySearch>;
+
+export type PrebookResult = { offerId: string; prebookId: string; total: number; priceChanged: boolean; cancellationChanged: boolean };
+
 export const SortKey = z.enum(["stars-desc", "price-asc", "price-desc", "saving-desc"]);
 export type SortKey = z.infer<typeof SortKey>;
 
@@ -131,5 +159,8 @@ export const Booking = z.object({
   /** Hotel confirmation PIN, shown on the embassy-ready confirmation. */
   pin: z.string().regex(/^\d{4}$/),
   leadGuest: z.string().min(1),
+  offerId: z.string().optional(),
+  hotelName: z.string().optional(),
+  roomName: z.string().optional(),
 });
 export type Booking = z.infer<typeof Booking>;
