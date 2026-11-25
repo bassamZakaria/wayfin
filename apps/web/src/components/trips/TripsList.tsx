@@ -1,0 +1,79 @@
+"use client";
+
+import { Alert, Box, Card, CardActionArea, Chip, Skeleton, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { skipToken } from "@reduxjs/toolkit/query";
+import { localeTag } from "@wayfin/core";
+import { useBookingsQuery } from "@wayfin/api";
+import type { Booking } from "@wayfin/types";
+import { Link } from "@/i18n/navigation";
+import { asLocale } from "@/i18n/routing";
+import { Finn } from "../Finn";
+import { ButtonLink } from "../links";
+import { useMoney } from "../Money";
+import { useAuth } from "../Providers";
+
+enum TripTab { Upcoming = "upcoming", Past = "past" }
+
+export const statusKey = (s: Booking["status"]) => ({ confirmed: "statusConfirmed", cancelled: "statusCancelled", refunded: "statusRefunded" } as const)[s];
+
+export const TripsList = ({ today = new Date().toISOString().slice(0, 10) }: { today?: string }) => {
+  const t = useTranslations();
+  const money = useMoney();
+  const locale = asLocale(useLocale());
+  const { user, ready } = useAuth();
+  const [tab, setTab] = useState(TripTab.Upcoming);
+  const { data, isLoading, isError, refetch } = useBookingsQuery(user ? user.uid : skipToken);
+  const fmt = (iso: string) => new Intl.DateTimeFormat(localeTag(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+
+  if (ready && !user) {
+    return (
+      <Stack sx={{ alignItems: "center", textAlign: "center", gap: 2, py: 6 }}>
+        <Finn size={96} sleepy />
+        <Typography>{t("trips.signIn")}</Typography>
+        <ButtonLink href="/welcome?next=/trips" variant="contained">{t("profile.signIn")}</ButtonLink>
+      </Stack>
+    );
+  }
+  if (isError) return <Alert severity="error" action={<Box component="button" onClick={() => refetch()}>{t("common.retry")}</Box>}>{t("common.error")}</Alert>;
+  if (!ready || isLoading || !data) return <Skeleton variant="rounded" height={200} />;
+
+  if (data.length === 0) {
+    return (
+      <Stack sx={{ alignItems: "center", textAlign: "center", gap: 1.5, py: 6 }}>
+        <Finn size={110} sleepy />
+        <Typography variant="h2">{t("trips.empty")}</Typography>
+        <Typography color="text.secondary">{t("trips.emptyBody")}</Typography>
+        <ButtonLink href="/" variant="contained" size="large">{t("trips.start")}</ButtonLink>
+      </Stack>
+    );
+  }
+
+  const list = data.filter((b) => (tab === TripTab.Upcoming ? b.checkOut >= today : b.checkOut < today)).sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+  return (
+    <Stack spacing={2}>
+      <Tabs value={tab} onChange={(_e, v: TripTab) => setTab(v)}>
+        <Tab value={TripTab.Upcoming} label={t("trips.upcoming")} />
+        <Tab value={TripTab.Past} label={t("trips.past")} />
+      </Tabs>
+      {list.map((b) => (
+        <Card key={b.id}>
+          <CardActionArea component={Link} href={`/trips/${b.id}`} sx={{ p: 2 }}>
+            <Stack direction="row" sx={{ justifyContent: "space-between", gap: 2 }}>
+              <Box>
+                <Typography sx={{ fontWeight: 600 }}>{b.hotelName ?? b.hotelId}</Typography>
+                <Typography variant="body2" color="text.secondary">{fmt(b.checkIn)} → {fmt(b.checkOut)}</Typography>
+                <Typography variant="caption" color="text.secondary">{t("trip.bookingNumber")}: <bdi>{b.voucherCode}</bdi></Typography>
+              </Box>
+              <Stack sx={{ alignItems: "flex-end", gap: 1 }}>
+                <Chip size="small" label={t(`trip.${statusKey(b.status)}`)} color={b.status === "confirmed" ? "success" : "default"} />
+                <Typography sx={{ fontWeight: 600 }}><bdi>{money(b.total)}</bdi></Typography>
+              </Stack>
+            </Stack>
+          </CardActionArea>
+        </Card>
+      ))}
+    </Stack>
+  );
+};
