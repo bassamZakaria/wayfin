@@ -17,14 +17,14 @@ export const packageSeeds: PackageSeed[] = [
     title: L("Istanbul, 5 nights with airport transfer", "إسطنبول 5 ليالي مع توصيل من المطار"),
     summary: L("Galata Courtyard Suites, breakfast daily, and a driver waiting at arrivals.", "جالاتا كورتيارد سويتس، فطار كل يوم، وسواق مستنيك في صالة الوصول."),
     nights: 5, extras: [PackageExtra.AirportTransfer, PackageExtra.Breakfast], priceTotal: 64_000, publicTotal: 79_500, currency: "USD",
-    image: img("pkg-ist"), validFrom: "2026-12-01", validTo: "2027-03-31",
+    image: img("pkg-ist"), validFrom: "2026-11-01", validTo: "2027-03-31",
   },
   {
     id: "dubai-4-nights-visa", destinationId: "dxb", hotelId: "creekside-pearl-hotel",
     title: L("Dubai, 4 nights with visa help", "دبي 4 ليالي مع مساعدة في الفيزا"),
     summary: L("Creekside Pearl Hotel, free cancellation if your visa is refused, and a city tour.", "كريك سايد بيرل، إلغاء مجاني لو الفيزا اترفضت، وجولة في المدينة."),
     nights: 4, extras: [PackageExtra.VisaHelp, PackageExtra.CityTour], priceTotal: 52_000, publicTotal: 61_000, currency: "USD",
-    image: img("pkg-dxb"), validFrom: "2026-12-01", validTo: "2027-02-28",
+    image: img("pkg-dxb"), validFrom: "2026-11-01", validTo: "2027-02-28",
   },
   {
     id: "london-6-nights-breakfast", destinationId: "lon", hotelId: "southbank-wharf-hotel",
@@ -38,7 +38,7 @@ export const packageSeeds: PackageSeed[] = [
     title: L("Paris, 3 nights in Le Marais", "باريس 3 ليالي في الماريه"),
     summary: L("Le Marais Petite Maison and a guided walk through the old town.", "لو ماريه بوتيت ميزون وجولة مع مرشد في المدينة القديمة."),
     nights: 3, extras: [PackageExtra.CityTour], priceTotal: 58_500, publicTotal: 67_000, currency: "USD",
-    image: img("pkg-par"), validFrom: "2026-12-10", validTo: "2027-03-15",
+    image: img("pkg-par"), validFrom: "2026-11-15", validTo: "2027-03-15",
   },
 ];
 

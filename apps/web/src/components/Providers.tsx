@@ -9,6 +9,7 @@ import { getAuthClient, getDataSource } from "@/lib/backend";
 
 type AuthCtx = { user: AuthUser | null; client: AuthClient; ready: boolean };
 const AuthContext = createContext<AuthCtx | null>(null);
+export const AuthProvider = AuthContext.Provider;
 const PLAN_KEY = "wayfin:plan";
 
 export const useAuth = (): AuthCtx => {

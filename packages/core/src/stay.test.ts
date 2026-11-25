@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Locale, type HotelContent, type RateOffer, type StayOffer } from "@wayfin/types";
-import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving } from "./index";
+import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving, monthGrid } from "./index";
 
 const content = (id: string, stars = 4, name = `Hotel ${id}`): HotelContent => ({
   id, destinationId: "ist", name, stars, address: "x", about: "x", images: ["https://example.com/a.jpg"], amenities: [],
@@ -79,5 +79,16 @@ describe("stayFromHotel", () => {
   });
   it("returns null when no room fits the party", () => {
     expect(stayFromHotel(hotel, { ...q, travellers: { adults: 9, children: 0, rooms: 1 } })).toBeNull();
+  });
+});
+
+describe("monthGrid", () => {
+  it("pads December 2026 so the 1st (a Tuesday) lands under Tuesday with Saturday-first weeks", () => {
+    const grid = monthGrid(2026, 11, 6);
+    expect(grid.slice(0, 4)).toEqual([null, null, null, "2026-12-01"]);
+    expect(grid.filter(Boolean)).toHaveLength(31);
+  });
+  it("starts on Sunday for Sunday-first weeks", () => {
+    expect(monthGrid(2026, 11, 0).slice(0, 3)).toEqual([null, null, "2026-12-01"]);
   });
 });
