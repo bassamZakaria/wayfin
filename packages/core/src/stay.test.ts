@@ -54,6 +54,7 @@ describe("locale money", () => {
   it("formats Arabic prices with Latin digits", () => {
     const text = formatMoney(16_100, "USD", localeTag(Locale.Ar));
     expect(text).toMatch(/161/);
+    expect(text).not.toMatch(/US/);
     expect(text).not.toMatch(/[٠-٩]/);
   });
   it("maps English to en-US", () => {
