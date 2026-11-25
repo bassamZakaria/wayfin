@@ -1,15 +1,16 @@
 /* Generated from tokens.ts — keep in sync (tokens.test.ts checks it). */
 @theme {
-  --color-brand: #0E6B78;
-  --color-brand-dark: #0A4F59;
-  --color-brand-soft: #E3F3F4;
-  --color-accent: #F4A259;
-  --color-ink: #14212B;
-  --color-ink-muted: #5B6B76;
+  --color-brand: #3B1244;
+  --color-brand-dark: #2A0C31;
+  --color-brand-soft: #EBF3F4;
+  --color-accent: #7A3E9D;
+  --color-accent-soft: #F3EAF7;
+  --color-ink: #15100F;
+  --color-ink-muted: #70615C;
   --color-surface: #FFFFFF;
-  --color-canvas: #F5F7F8;
-  --color-line: #E3E8EB;
-  --color-success: #1F8A4C;
+  --color-canvas: #F4FAFB;
+  --color-line: #E2EAEC;
+  --color-success: #2E8B7A;
   --color-danger: #C2410C;
   --color-star: #E9A23B;
   --radius-card: 22px;

@@ -3,16 +3,17 @@
  * mobile reads them as plain values in StyleSheet. tokens.test.ts keeps the two in sync.
  */
 export const colors = {
-  brand: "#0E6B78",       // deep teal
-  brandDark: "#0A4F59",
-  brandSoft: "#E3F3F4",
-  accent: "#F4A259",      // warm sand, member badges
-  ink: "#14212B",
-  inkMuted: "#5B6B76",
+  brand: "#3B1244",
+  brandDark: "#2A0C31",
+  brandSoft: "#EBF3F4",
+  accent: "#7A3E9D",
+  accentSoft: "#F3EAF7",
+  ink: "#15100F",
+  inkMuted: "#70615C",
   surface: "#FFFFFF",
-  canvas: "#F5F7F8",
-  line: "#E3E8EB",
-  success: "#1F8A4C",
+  canvas: "#F4FAFB",
+  line: "#E2EAEC",
+  success: "#2E8B7A",
   danger: "#C2410C",
   star: "#E9A23B",
 } as const;
