@@ -42,5 +42,7 @@ describe("content store", () => {
     expect(ob.frequencies).toHaveLength(6);
     expect(ob.savingsByStay[1]).toEqual({ label: "4–6 nights", amountCents: 8_000 });
     expect(ob.reviews).toHaveLength(3);
+    expect(ob.nationalities.find((n) => n.value === "EG")?.label).toBe("Egypt");
+    expect(ob.personas.regular).toBe("The Regular");
   });
 });

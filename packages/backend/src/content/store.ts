@@ -5,7 +5,7 @@ import {
 } from "@wayfin/types";
 import { PLANS } from "@wayfin/core";
 import {
-  destinationText, destinations, hotelAbout, hotels, packageSeeds, pageSeeds, planPerks, promoSeed, quizLabels, reviewSeeds,
+  COUNTRY_CODES, destinationText, destinations, hotelAbout, hotels, packageSeeds, pageSeeds, personaLabels, planPerks, promoSeed, quizLabels, reviewSeeds,
 } from "@wayfin/seed";
 
 export interface ContentStore {
@@ -74,6 +74,10 @@ export const createMockContentStore = (): ContentStore => {
         ages: AgeBand.options.map((value) => ({ value, label: quizLabels.ages[value][locale] })),
         styles: HotelStyle.options.map((value) => ({ value, label: quizLabels.styles[value][locale] })),
         reviews: reviewSeeds.map((r) => ({ name: r.name[locale], stars: r.stars, text: r.text[locale] })),
+        nationalities: COUNTRY_CODES
+          .map((value) => ({ value, label: new Intl.DisplayNames([locale], { type: "region" }).of(value) ?? value }))
+          .sort((a, b) => a.label.localeCompare(b.label, locale)),
+        personas: { explorer: personaLabels.explorer[locale], regular: personaLabels.regular[locale], occasional: personaLabels.occasional[locale] },
       };
     },
     async getPage(slug, locale) {

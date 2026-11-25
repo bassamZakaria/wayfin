@@ -153,3 +153,15 @@ export const promoSeed = {
   startsAt: "2026-11-01T00:00:00.000Z",
   endsAt: "2027-02-28T23:59:59.000Z",
 };
+
+export const personaLabels = {
+  explorer: L("The Explorer", "المستكشف"),
+  regular: L("The Regular", "المسافر الدايم"),
+  occasional: L("The Weekender", "مسافر الإجازات"),
+};
+
+export const COUNTRY_CODES = (
+  "EG SA AE KW QA BH OM JO LB SY IQ PS YE LY TN DZ MA SD MR SO DJ KM TR IR PK IN BD LK NP AF CN JP KR ID MY SG TH VN PH " +
+  "GB IE FR DE IT ES PT NL BE LU CH AT DK SE NO FI IS PL CZ SK HU RO BG GR CY MT HR SI RS BA ME MK AL UA RU BY LT LV EE GE AM AZ KZ UZ " +
+  "US CA MX BR AR CL CO PE VE EC UY PY BO CU DO JM AU NZ ZA NG KE ET GH TZ UG RW SN CI CM AO ZW ZM MZ MG ER SS TD NE ML BF"
+).split(" ");

@@ -192,4 +192,6 @@ export type OnboardingContent = {
   ages: Option<z.infer<typeof AgeBand>>[];
   styles: Option<z.infer<typeof HotelStyle>>[];
   reviews: ReviewView[];
+  nationalities: Option<string>[];
+  personas: Record<"explorer" | "regular" | "occasional", string>;
 };
