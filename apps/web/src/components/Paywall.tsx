@@ -69,9 +69,9 @@ export const PlanPicker = ({ onSubscribed }: { onSubscribed?: () => void }) => {
 export const Paywall = ({ open, onClose, savingCents }: { open: boolean; onClose: () => void; savingCents?: number }) => {
   const t = useTranslations("paywall");
   const money = useMoney();
-  const [, { reset }] = useSetMemberSessionMutation({ fixedCacheKey: MEMBER_SESSION_KEY });
+  const [, { reset, isLoading }] = useSetMemberSessionMutation({ fixedCacheKey: MEMBER_SESSION_KEY });
   useResetOnUnmount(reset);
-  const close = () => { reset(); onClose(); };
+  const close = () => { if (!isLoading) reset(); onClose(); };
   return (
     <Dialog open={open} onClose={close} fullWidth maxWidth="xs" aria-labelledby="paywall-title">
       <DialogContent>
