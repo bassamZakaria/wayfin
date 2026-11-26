@@ -1,8 +1,5 @@
 import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from "@reduxjs/toolkit/query/react";
-import type {
-  ContentPage, DestinationView, HotelContent, Locale, OnboardingContent, PageSlug, Plan, PlanView, PrebookResult, Promo,
-  StayOffer, StaySearch, TravelPackage,
-} from "@wayfin/types";
+import { Plan, type DestinationView, type Locale, type OnboardingContent, type PlanView, type PrebookResult, type StayOffer, type StaySearch, type TravelPackage } from "@wayfin/types";
 import type { Place } from "@wayfin/types";
 
 export type BackendExtra = { apiBaseUrl?: string };
@@ -30,9 +27,6 @@ export const backendApi = createApi({
       query: (body) => ({ url: "/api/rates", method: "POST", body }),
       providesTags: [BackendTag.Stay],
     }),
-    hotelContent: b.query<HotelContent, { id: string; locale: Locale }>({
-      query: ({ id, locale }) => ({ url: `/api/hotels/${encodeURIComponent(id)}`, params: { locale } }),
-    }),
     prebook: b.mutation<PrebookResult, string>({
       query: (offerId) => ({ url: "/api/prebook", method: "POST", body: { offerId } }),
     }),
@@ -42,21 +36,18 @@ export const backendApi = createApi({
       invalidatesTags: [BackendTag.Stay, BackendTag.Session],
     }),
     destinations: b.query<DestinationView[], Locale>({ query: (locale) => ({ url: "/api/content/destinations", params: { locale } }) }),
-    packages: b.query<TravelPackage[], Locale>({ query: (locale) => ({ url: "/api/content/packages", params: { locale } }) }),
     travelPackage: b.query<TravelPackage, { id: string; locale: Locale }>({
       query: ({ id, locale }) => ({ url: `/api/content/packages/${encodeURIComponent(id)}`, params: { locale } }),
     }),
     plans: b.query<PlanView[], Locale>({ query: (locale) => ({ url: "/api/content/plans", params: { locale } }) }),
     onboarding: b.query<OnboardingContent, Locale>({ query: (locale) => ({ url: "/api/content/onboarding", params: { locale } }) }),
-    page: b.query<ContentPage, { slug: PageSlug; locale: Locale }>({
-      query: ({ slug, locale }) => ({ url: `/api/content/pages/${slug}`, params: { locale } }),
-    }),
-    promo: b.query<Promo | null, Locale>({ query: (locale) => ({ url: "/api/content/promo", params: { locale } }) }),
   }),
 });
 
 export const {
-  useSuggestPlacesQuery: useBackendPlacesQuery, useSearchStaysQuery, useStayRatesQuery, useHotelContentQuery, usePrebookMutation,
-  useSetMemberSessionMutation, useMemberSessionQuery, useDestinationsQuery: useDestinationViewsQuery, usePackagesQuery, useTravelPackageQuery,
-  usePlansQuery, useOnboardingQuery, usePageQuery, usePromoQuery,
+  useSuggestPlacesQuery: useBackendPlacesQuery, useSearchStaysQuery, useStayRatesQuery, usePrebookMutation,
+  useSetMemberSessionMutation, useMemberSessionQuery, useDestinationsQuery: useDestinationViewsQuery, useTravelPackageQuery,
+  usePlansQuery, useOnboardingQuery,
 } = backendApi;
+
+export const usePlan = (): Plan => useMemberSessionQuery().data?.plan ?? Plan.enum.free;

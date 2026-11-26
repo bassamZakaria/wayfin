@@ -9,6 +9,7 @@ vi.mock("@wayfin/backend", async (orig) => {
 
 const { POST: stays } = await import("./stays/route");
 const { POST: prebook } = await import("./prebook/route");
+const { POST: rates } = await import("./rates/route");
 const { POST: session, GET: readSession } = await import("./session/route");
 const { GET: places } = await import("./places/route");
 const backend = await import("@wayfin/backend");
@@ -45,6 +46,19 @@ describe("/api/stays", () => {
   it("refuses bodies that are not JSON (cross-site form posts)", async () => {
     const res = await stays(new Request("http://x/api", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "text/plain" } }));
     expect(res.status).toBe(415);
+  });
+});
+
+describe("/api/rates", () => {
+  const hotelId = async () => (await (await stays(post(body))).json())[0].hotel.id as string;
+  it("never sends member prices to guests", async () => {
+    const res = await rates(post({ hotelId: await hotelId(), search: body }));
+    expect(res.status).toBe(200);
+    expect(await res.text()).not.toContain("memberTotal");
+  });
+  it("sends member prices to members", async () => {
+    const offer = await (await rates(post({ hotelId: await hotelId(), search: body }, "wf_plan=annual"))).json();
+    expect(offer.best.memberTotal).toBeGreaterThan(0);
   });
 });
 

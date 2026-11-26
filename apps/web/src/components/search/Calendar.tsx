@@ -40,7 +40,8 @@ export const Calendar = ({ today, checkIn, checkOut, autoFocus, onChange }: Prop
   });
   const picking = checkIn && !checkOut ? Picking.CheckOut : Picking.CheckIn;
   const lastCheckOut = picking === Picking.CheckOut && checkIn ? addDays(checkIn, MAX_STAY_NIGHTS) : null;
-  const pick = (iso: string) => (picking === Picking.CheckOut && checkIn && iso > checkIn ? onChange({ checkIn, checkOut: iso }) : onChange({ checkIn: iso }));
+  const isCheckOut = (iso: string) => !!checkIn && !!lastCheckOut && iso > checkIn && iso <= lastCheckOut;
+  const pick = (iso: string) => (checkIn && isCheckOut(iso) ? onChange({ checkIn, checkOut: iso }) : onChange({ checkIn: iso }));
   const weeks = Array.from({ length: Math.ceil(grid.length / DAYS_IN_WEEK) }, (_, w) => grid.slice(w * DAYS_IN_WEEK, w * DAYS_IN_WEEK + DAYS_IN_WEEK));
   const isCurrentMonth = `${view.year}-${String(view.month + 1).padStart(2, "0")}` <= today.slice(0, 7);
 
@@ -63,8 +64,8 @@ export const Calendar = ({ today, checkIn, checkOut, autoFocus, onChange }: Prop
                 if (!iso) return <td key={`e${di}`} />;
                 const edge = iso === checkIn || iso === checkOut;
                 const inside = !!checkIn && !!checkOut && iso > checkIn && iso < checkOut;
-                const past = iso < today || (!!lastCheckOut && iso > lastCheckOut);
-                const role = picking === Picking.CheckOut && checkIn && iso > checkIn ? t("checkOut") : t("checkIn");
+                const past = iso < today;
+                const role = isCheckOut(iso) ? t("checkOut") : t("checkIn");
                 return (
                   <Box component="td" key={iso} sx={{ p: 0.25 }}>
                     <Box

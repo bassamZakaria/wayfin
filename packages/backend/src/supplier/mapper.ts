@@ -32,7 +32,7 @@ export const mapRates = (json: unknown, hotels: Map<string, HotelContent>, night
         refundable: r.cancellationPolicies.refundableTag === REFUNDABLE_TAG,
         cancelUntil: r.cancellationPolicies.cancelPolicyInfos[0]?.cancelTime,
         publicTotal: Math.max(reference, memberTotal),
-        memberTotal,
+        memberTotal: reference > memberTotal ? memberTotal : undefined,
         currency: currency.success ? currency.data : CurrencyCode.enum.USD,
       }];
     });

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { makeStore, sessionActions, useAppDispatch, useMemberSessionQuery, type AppStore } from "@wayfin/api";
+import { makeStore, sessionActions, type AppStore } from "@wayfin/api";
 import type { AuthClient, AuthUser } from "@wayfin/auth";
 import { getAuthClient, getDataSource } from "@/lib/backend";
 
@@ -14,13 +14,6 @@ export const useAuth = (): AuthCtx => {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside <Providers>");
   return ctx;
-};
-
-const SessionSync = () => {
-  const dispatch = useAppDispatch();
-  const { data } = useMemberSessionQuery();
-  useEffect(() => { if (data) dispatch(sessionActions.setPlan(data.plan)); }, [data, dispatch]);
-  return null;
 };
 
 export const Providers = ({ children }: { children: ReactNode }) => {
@@ -44,7 +37,6 @@ export const Providers = ({ children }: { children: ReactNode }) => {
 
   return (
     <Provider store={store}>
-      <SessionSync />
       <AuthContext.Provider value={{ user, client, ready }}>{children}</AuthContext.Provider>
     </Provider>
   );

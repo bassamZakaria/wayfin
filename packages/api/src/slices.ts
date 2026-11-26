@@ -8,12 +8,12 @@ export type SearchState = {
   checkOut?: string;
   travellers: Travellers;
   filters: Filters;
+  priceScope?: string;
 };
 
-const initialSearch: SearchState = {
-  travellers: { adults: 1, children: 0, rooms: 1 },
-  filters: { sort: "stars-desc", refund: [], stars: [] },
-};
+export const initialFilters: Filters = { sort: "stars-desc", refund: [], stars: [] };
+
+const initialSearch: SearchState = { travellers: { adults: 1, children: 0, rooms: 1 }, filters: initialFilters };
 
 export const searchSlice = createSlice({
   name: "search",
@@ -23,7 +23,13 @@ export const searchSlice = createSlice({
     setDates: (s, a: PayloadAction<{ checkIn: string; checkOut: string }>) => { s.checkIn = a.payload.checkIn; s.checkOut = a.payload.checkOut; },
     setTravellers: (s, a: PayloadAction<Travellers>) => { s.travellers = a.payload; },
     setFilters: (s, a: PayloadAction<Partial<Filters>>) => { s.filters = { ...s.filters, ...a.payload }; },
-    clearFilters: (s) => { s.filters = initialSearch.filters; },
+    clearFilters: (s) => { s.filters = initialFilters; },
+    scopePrice: (s, a: PayloadAction<string>) => {
+      if (s.priceScope === a.payload) return;
+      s.priceScope = a.payload;
+      s.filters.priceMin = undefined;
+      s.filters.priceMax = undefined;
+    },
     clearSearch: () => initialSearch,
   },
 });

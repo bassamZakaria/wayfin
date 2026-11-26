@@ -6,8 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { formatIsoDate, priceOf } from "@wayfin/core";
-import { useAppSelector, useCreateBookingMutation, useMemberSessionQuery, usePrebookMutation, useStayRatesQuery, useTravelPackageQuery } from "@wayfin/api";
+import { fitsPackage, formatIsoDate, nightsBetween, priceOf } from "@wayfin/core";
+import { useCreateBookingMutation, usePlan, useMemberSessionQuery, usePrebookMutation, useStayRatesQuery, useTravelPackageQuery } from "@wayfin/api";
 import { ApiError, CurrencyCode, Plan, StaySearch, SupplierErrorCode, type HotelContent } from "@wayfin/types";
 import { useRouter } from "@/i18n/navigation";
 import { asLocale } from "@/i18n/routing";
@@ -27,7 +27,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   const router = useRouter();
   const params = useSearchParams();
   const { user, ready } = useAuth();
-  const plan = useAppSelector((s) => s.session.plan);
+  const plan = usePlan();
   const offerId = params.get("offer");
   const packageId = params.get("package");
   const parsed = fromSearchParams(params, hotel.destinationId);
@@ -35,7 +35,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   const search = q?.success ? q.data : null;
   const { isLoading: planLoading } = useMemberSessionQuery();
   const { data: offer, isLoading, isError, error, refetch } = useStayRatesQuery(search && offerId ? { hotelId: hotel.id, search } : skipToken);
-  const { data: pkg } = useTravelPackageQuery(packageId ? { id: packageId, locale } : skipToken);
+  const { data: pkg, isError: pkgMissing } = useTravelPackageQuery(packageId ? { id: packageId, locale } : skipToken);
   const [prebook, prebookState] = usePrebookMutation();
   const [createBooking, bookingState] = useCreateBookingMutation();
   const [guest, setGuest] = useState("");
@@ -59,6 +59,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   if (isError && error && "status" in error && error.status === 404) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
   if (isError) return <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t("common.retry")}</Button>}>{t("common.error")}</Alert>;
   if (!search || (!offerId && !packageId)) return <Alert severity="warning">{t("results.invalid")}</Alert>;
+  if (pkgMissing || (pkg && !fitsPackage(pkg, hotel.id, search))) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
   if (isLoading || (packageId && !pkg)) return <Loading label={t("common.loading")} height={320} />;
   if (offerId && !rate) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
 
@@ -100,7 +101,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
         <Stack sx={{ gap: 0.5, minWidth: 0 }}>
           <Typography sx={{ fontWeight: 600 }}>{hotel.name}</Typography>
           <Typography variant="body2"><bdi>{roomName}</bdi></Typography>
-          <Typography variant="body2" color="text.secondary">{fmt(search.checkIn)} → {fmt(search.checkOut)}</Typography>
+          <Typography variant="body2" color="text.secondary">{t("search.range", { start: fmt(search.checkIn), end: fmt(search.checkOut), nights: nightsBetween(search.checkIn, search.checkOut) })}</Typography>
           <Typography variant="body2" color="text.secondary">{t("search.partySummary", search.travellers)}</Typography>
           {rate && <RefundChip refundable={rate.refundable} />}
         </Stack>

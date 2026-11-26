@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { BackendMode, backendMode } from "@/lib/backend";
 import { Finn } from "../Finn";
 import { useAuth } from "../Providers";
 
@@ -41,13 +42,18 @@ export const Welcome = () => {
       <Typography variant="h1" sx={{ fontSize: 28 }}>{t("title")}</Typography>
       <Button variant="contained" size="large" startIcon={<Apple />} onClick={() => go(() => client.signInWithApple())}>{t("apple")}</Button>
       <Button variant="outlined" size="large" startIcon={<Google />} onClick={() => go(() => client.signInWithGoogle())}>{t("google")}</Button>
-      <Button variant="outlined" size="large" startIcon={<MailOutlined />} onClick={() => setShowEmail(!showEmail)} aria-expanded={showEmail}>{t("email")}</Button>
-      <Collapse in={showEmail}>
-        <Stack component="form" spacing={1.5} onSubmit={(e) => { e.preventDefault(); void go(() => client.signInWithEmail(email, "demo")); }}>
-          <TextField type="email" label={t("emailLabel")} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-          <Button type="submit" variant="contained">{t("submit")}</Button>
-        </Stack>
-      </Collapse>
+      {backendMode === BackendMode.Mock && (
+        <>
+          <Button variant="outlined" size="large" startIcon={<MailOutlined />} onClick={() => setShowEmail(!showEmail)} aria-expanded={showEmail}>{t("email")}</Button>
+          <Collapse in={showEmail}>
+            {/* shortcut: mock-only email sign-in with no password field, add a password step before enabling email in Firebase mode */}
+            <Stack component="form" spacing={1.5} onSubmit={(e) => { e.preventDefault(); void go(() => client.signInWithEmail(email, "demo")); }}>
+              <TextField type="email" label={t("emailLabel")} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+              <Button type="submit" variant="contained">{t("submit")}</Button>
+            </Stack>
+          </Collapse>
+        </>
+      )}
       <FormControlLabel
         control={<Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} slotProps={{ input: { "aria-describedby": blocked ? "agree-error" : undefined } }} />}
         label={<Typography variant="body2">{t("agree")}</Typography>}

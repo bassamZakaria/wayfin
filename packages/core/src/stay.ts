@@ -1,4 +1,4 @@
-import { CurrencyCode, Locale, type Filters, type Hotel, type RateOffer, type StayOffer, type StaySearch } from "@wayfin/types";
+import { CurrencyCode, Locale, type Filters, type Hotel, type RateOffer, type StayOffer, type StaySearch, type TravelPackage } from "@wayfin/types";
 import { nightsBetween } from "./dates";
 import { savingPercent } from "./pricing";
 
@@ -68,3 +68,6 @@ export const forGuests = (o: StayOffer): StayOffer => {
 
 export const formatIsoDate = (iso: string, locale: Locale, opts: Intl.DateTimeFormatOptions): string =>
   new Intl.DateTimeFormat(localeTag(locale), { timeZone: "UTC", ...opts }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
+
+export const fitsPackage = (p: TravelPackage, hotelId: string, s: Pick<StaySearch, "checkIn" | "checkOut">): boolean =>
+  p.hotelId === hotelId && nightsBetween(s.checkIn, s.checkOut) === p.nights && s.checkIn >= p.validFrom && s.checkIn <= p.validTo;

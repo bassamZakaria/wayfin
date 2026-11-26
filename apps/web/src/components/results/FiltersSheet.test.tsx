@@ -20,6 +20,6 @@ describe("FiltersSheet", () => {
     renderWithProviders(<FiltersSheet open filters={{ ...base, stars: [4], text: "galata", priceMin: 100, priceMax: 200 }} bounds={null} onApply={onApply} onClose={() => {}} />);
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     await userEvent.click(screen.getByRole("button", { name: "Show results" }));
-    expect(onApply.mock.calls[0]![0]).toStrictEqual({ sort: "stars-desc", refund: [], stars: [], text: undefined, priceMin: undefined, priceMax: undefined, visaReady: undefined });
+    expect(onApply.mock.calls[0]![0]).toEqual({ sort: "stars-desc", refund: [], stars: [], text: undefined, priceMin: undefined, priceMax: undefined, visaReady: undefined });
   });
 });

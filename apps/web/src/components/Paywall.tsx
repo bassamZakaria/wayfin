@@ -5,7 +5,7 @@ import { Close } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { annualSavingCents } from "@wayfin/core";
-import { sessionActions, useAppDispatch, usePlansQuery, useSetMemberSessionMutation } from "@wayfin/api";
+import { usePlansQuery, useSetMemberSessionMutation } from "@wayfin/api";
 import { Plan } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { Finn } from "./Finn";
@@ -18,7 +18,6 @@ export const PlanPicker = ({ onSubscribed }: { onSubscribed?: () => void }) => {
   const tc = useTranslations("common");
   const locale = asLocale(useLocale());
   const money = useMoney();
-  const dispatch = useAppDispatch();
   const { data: plans, isError, refetch } = usePlansQuery(locale);
   const [setSession, { isLoading, isError: failed }] = useSetMemberSessionMutation();
   const [plan, setPlan] = useState<Plan>(Plan.enum.annual);
@@ -26,7 +25,6 @@ export const PlanPicker = ({ onSubscribed }: { onSubscribed?: () => void }) => {
   const subscribe = async () => {
     const res = await setSession(plan);
     if ("error" in res) return;
-    dispatch(sessionActions.setPlan(plan));
     onSubscribed?.();
   };
 

@@ -18,5 +18,3 @@ export const POST = async (req: Request) => {
   const paid = b.data.plan !== Plan.enum.free;
   return new Response(null, { status: 204, headers: { "set-cookie": cookie(paid ? b.data.plan : "", paid ? YEAR_SECONDS : 0) } });
 };
-
-export const DELETE = async () => new Response(null, { status: 204, headers: { "set-cookie": cookie("", 0) } });

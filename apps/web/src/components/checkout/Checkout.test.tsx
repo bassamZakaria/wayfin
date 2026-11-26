@@ -3,7 +3,7 @@ import "@/testing/nav";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMockDataSource, makeStore, sessionActions, wayfinApi } from "@wayfin/api";
+import { backendApi, createMockDataSource, makeStore, sessionActions, wayfinApi } from "@wayfin/api";
 import type { HotelContent, StayOffer } from "@wayfin/types";
 import { renderWithProviders } from "@/testing/render";
 import { push } from "@/testing/nav";
@@ -24,7 +24,7 @@ describe("Checkout", () => {
     vi.stubGlobal("fetch", vi.fn(async (req: Request) =>
       req.url.endsWith("/api/prebook") ? json({ offerId: "o1", prebookId: "pb", total: 75_400, priceChanged: true, cancellationChanged: false }) : json(offer)));
     const store = makeStore(createMockDataSource(), { apiBaseUrl: "http://localhost" });
-    store.dispatch(sessionActions.setPlan("annual"));
+    await store.dispatch(backendApi.util.upsertQueryData("memberSession", undefined, { plan: "annual" }));
     store.dispatch(sessionActions.signedIn({ uid: "u1", displayName: "Sara Ali" }));
     renderWithProviders(<Checkout hotel={hotel} />, { store, user });
 

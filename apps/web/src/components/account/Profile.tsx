@@ -4,7 +4,7 @@ import { Alert, Avatar, Box, Button, Divider, List, ListItemButton, ListItemText
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Locale, PageSlug, Plan } from "@wayfin/types";
-import { useAppSelector, useSetMemberSessionMutation } from "@wayfin/api";
+import { usePlan, useSetMemberSessionMutation } from "@wayfin/api";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ButtonLink } from "../links";
 import { useAuth } from "../Providers";
@@ -17,7 +17,7 @@ export const Profile = () => {
   const t = useTranslations();
   const { user, client, ready } = useAuth();
   const router = useRouter();
-  const plan = useAppSelector((s) => s.session.plan);
+  const plan = usePlan();
   const [setSession] = useSetMemberSessionMutation();
   const [signOutFailed, setSignOutFailed] = useState(false);
   const signOut = async () => {

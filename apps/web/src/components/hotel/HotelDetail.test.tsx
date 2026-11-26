@@ -2,7 +2,7 @@
 import "@/testing/nav";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
-import { createMockDataSource, makeStore, sessionActions } from "@wayfin/api";
+import { backendApi, createMockDataSource, makeStore } from "@wayfin/api";
 import type { HotelContent, StayOffer } from "@wayfin/types";
 import { renderWithProviders } from "@/testing/render";
 import { HotelDetail } from "./HotelDetail";
@@ -30,7 +30,7 @@ describe("HotelDetail", () => {
   it("shows members their saving and lets them book", async () => {
     serve(offer(true));
     const store = makeStore(createMockDataSource(), { apiBaseUrl: "http://localhost" });
-    store.dispatch(sessionActions.setPlan("annual"));
+    await store.dispatch(backendApi.util.upsertQueryData("memberSession", undefined, { plan: "annual" }));
     renderWithProviders(<HotelDetail hotel={hotel} />, { store, user });
     expect(await screen.findByText("You save $161")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Book now" })).toHaveAttribute("href", expect.stringContaining("/book/h1?offer=o1"));

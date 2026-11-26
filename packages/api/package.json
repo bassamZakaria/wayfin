@@ -10,11 +10,10 @@
   "dependencies": {
     "@reduxjs/toolkit": "^2.15.0",
     "@wayfin/core": "workspace:*",
-    "@wayfin/seed": "workspace:*",
     "@wayfin/types": "workspace:*",
     "firebase": "^13.4.0",
     "react-redux": "^9.3.1"
   },
   "peerDependencies": { "react": "19.3.0" },
-  "devDependencies": { "vitest": "^5.1.2" }
+  "devDependencies": { "@wayfin/seed": "workspace:*", "vitest": "^5.1.2" }
 }

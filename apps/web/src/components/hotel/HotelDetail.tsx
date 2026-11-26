@@ -9,7 +9,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { formatIsoDate, priceOf } from "@wayfin/core";
-import { useAppSelector, useDestinationViewsQuery, useMemberSessionQuery, useStayRatesQuery } from "@wayfin/api";
+import { useDestinationViewsQuery, usePlan, useMemberSessionQuery, useStayRatesQuery } from "@wayfin/api";
 import { Plan, StaySearch, type Amenity, type HotelContent, type RateOffer } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { supportWhatsApp } from "@/lib/backend";
@@ -42,7 +42,7 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
   const router = useRouter();
   const { data: destinations } = useDestinationViewsQuery(locale);
   const city = destinations?.find((d) => d.id === hotel.destinationId)?.city ?? hotel.destinationId;
-  const plan = useAppSelector((s) => s.session.plan);
+  const plan = usePlan();
   const member = plan !== Plan.enum.free;
   const parsed = fromSearchParams(params, hotel.destinationId);
   const q = parsed ? StaySearch.safeParse({ ...parsed, locale }) : null;

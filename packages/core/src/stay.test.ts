@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Locale, type HotelContent, type RateOffer, type StayOffer } from "@wayfin/types";
-import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving, monthGrid, forGuests, formatIsoDate } from "./index";
+import { CurrencyCode, Locale, type HotelContent, type RateOffer, type StayOffer, type TravelPackage } from "@wayfin/types";
+import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving, monthGrid, forGuests, formatIsoDate, fitsPackage } from "./index";
 
 const content = (id: string, stars = 4, name = `Hotel ${id}`): HotelContent => ({
   id, destinationId: "ist", name, stars, address: "x", about: "x", images: ["https://example.com/a.jpg"], amenities: [],
@@ -115,5 +115,20 @@ describe("formatIsoDate", () => {
   });
   it("accepts supplier timestamps", () => {
     expect(formatIsoDate("2027-03-03 23:59:00", Locale.En, { month: "short", day: "numeric" })).toBe("Mar 3");
+  });
+});
+
+describe("fitsPackage", () => {
+  const pkg: TravelPackage = {
+    id: "p1", destinationId: "ist", hotelId: "h1", title: "x", summary: "x", nights: 3, extras: [], priceTotal: 50_000, publicTotal: 60_000,
+    currency: CurrencyCode.enum.USD, imageUrl: "x", validFrom: "2027-03-01", validTo: "2027-03-31",
+  };
+  it("accepts the deal's hotel and nights inside its dates", () => {
+    expect(fitsPackage(pkg, "h1", { checkIn: "2027-03-10", checkOut: "2027-03-13" })).toBe(true);
+  });
+  it("rejects another hotel, other nights or dates outside the deal", () => {
+    expect(fitsPackage(pkg, "h2", { checkIn: "2027-03-10", checkOut: "2027-03-13" })).toBe(false);
+    expect(fitsPackage(pkg, "h1", { checkIn: "2027-03-10", checkOut: "2027-03-20" })).toBe(false);
+    expect(fitsPackage(pkg, "h1", { checkIn: "2027-04-02", checkOut: "2027-04-05" })).toBe(false);
   });
 });

@@ -4,7 +4,7 @@ import { Alert, Box, Card, CardActionArea, Chip, Skeleton, Stack, Tab, Tabs, Typ
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { formatIsoDate } from "@wayfin/core";
+import { formatIsoDate, nightsBetween } from "@wayfin/core";
 import { localToday } from "@/lib/today";
 import { useBookingsQuery } from "@wayfin/api";
 import type { Booking } from "@wayfin/types";
@@ -64,7 +64,7 @@ export const TripsList = ({ today = localToday() }: { today?: string }) => {
             <Stack direction="row" sx={{ justifyContent: "space-between", gap: 2 }}>
               <Box>
                 <Typography sx={{ fontWeight: 600 }}>{b.hotelName ?? b.hotelId}</Typography>
-                <Typography variant="body2" color="text.secondary">{fmt(b.checkIn)} → {fmt(b.checkOut)}</Typography>
+                <Typography variant="body2" color="text.secondary">{t("search.range", { start: fmt(b.checkIn), end: fmt(b.checkOut), nights: nightsBetween(b.checkIn, b.checkOut) })}</Typography>
                 <Typography variant="caption" color="text.secondary">{t("trip.bookingNumber")}: <bdi>{b.voucherCode}</bdi></Typography>
               </Box>
               <Stack sx={{ alignItems: "flex-end", gap: 1 }}>

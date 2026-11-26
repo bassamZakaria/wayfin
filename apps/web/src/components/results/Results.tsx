@@ -5,10 +5,10 @@ import { Tune } from "@mui/icons-material";
 import { visuallyHidden } from "@mui/utils";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { applyStayFilters, formatIsoDate, nightsBetween, stayPriceBounds } from "@wayfin/core";
-import { searchActions, useAppDispatch, useAppSelector, useDestinationViewsQuery, useSearchStaysQuery } from "@wayfin/api";
+import { searchActions, useAppDispatch, useAppSelector, useDestinationViewsQuery, usePlan, useSearchStaysQuery } from "@wayfin/api";
 import { StaySearch } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { fromSearchParams, toHotelUrl } from "@/lib/searchParams";
@@ -27,7 +27,7 @@ export const Results = () => {
   const search = parsed ? StaySearch.safeParse({ ...parsed, locale }) : null;
   const q = search?.success ? search.data : null;
   const filters = useAppSelector((s) => s.search.filters);
-  const plan = useAppSelector((s) => s.session.plan);
+  const plan = usePlan();
   const { data: destinations } = useDestinationViewsQuery(locale);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -43,12 +43,7 @@ export const Results = () => {
     dispatch(searchActions.setTravellers(s.travellers));
   }, [dispatch, key, label]);
 
-  const priced = useRef(`${key}|${plan}`);
-  useEffect(() => {
-    if (priced.current === `${key}|${plan}`) return;
-    priced.current = `${key}|${plan}`;
-    dispatch(searchActions.setFilters({ priceMin: undefined, priceMax: undefined }));
-  }, [dispatch, key, plan]);
+  useEffect(() => { dispatch(searchActions.scopePrice(`${key}|${plan}`)); }, [dispatch, key, plan]);
 
   const shown = useMemo(() => (data ? applyStayFilters(data, filters) : []), [data, filters]);
   const bounds = useMemo(() => (data ? stayPriceBounds(data) : null), [data]);

@@ -27,8 +27,9 @@ describe("mapRates", () => {
     expect(sura?.best.offerId).toBe("off-sura-dbl");
     expect(sura?.nights).toBe(8);
   });
-  it("never reports a public price below the member price", () => {
+  it("drops the member price when the supplier gives no higher public price", () => {
     expect(cheap?.best.publicTotal).toBe(18_500);
+    expect(cheap?.best.memberTotal).toBeUndefined();
   });
   it("throws a SupplierError when the supplier answers 200 with an error body", () => {
     expect(() => mapRates(ratesError, hotels, 8)).toThrow(SupplierError);

@@ -4,9 +4,9 @@ import { Box, Button, Chip, Drawer, MenuItem, Slider, Stack, TextField, Typograp
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { Filters, SortKey } from "@wayfin/types";
+import { initialFilters } from "@wayfin/api";
 import { useMoney } from "../Money";
 
-const DEFAULTS: Filters = { sort: "stars-desc", refund: [], stars: [], text: undefined, priceMin: undefined, priceMax: undefined, visaReady: undefined };
 const STAR_OPTIONS = [5, 4, 3, 2, 1];
 const SORT_LABELS: Record<SortKey, string> = { "stars-desc": "sortStars", "price-asc": "sortPriceAsc", "price-desc": "sortPriceDesc", "saving-desc": "sortSaving" };
 const REFUND_OPTIONS = [{ value: "refundable", key: "refundable" }, { value: "non-refundable", key: "nonRefundable" }] as const;
@@ -24,9 +24,9 @@ export const FiltersSheet = ({ open, filters, bounds, onApply, onClose }: Props)
   useEffect(() => { if (open) setDraft(filters); }, [open, filters]);
 
   return (
-    <Drawer anchor={phone ? "bottom" : "right"} open={open} onClose={onClose} slotProps={{ paper: { sx: { width: { md: 420 }, borderStartStartRadius: { xs: 22, md: 0 }, borderStartEndRadius: { xs: 22, md: 0 }, maxHeight: { xs: "92vh", md: "100%" } }, "aria-label": t("title") } }}>
+    <Drawer anchor={phone ? "bottom" : "right"} open={open} onClose={onClose} slotProps={{ paper: { sx: { width: { md: 420 }, borderStartStartRadius: { xs: 22, md: 0 }, borderStartEndRadius: { xs: 22, md: 0 }, maxHeight: { xs: "92vh", md: "100%" } }, role: "dialog", "aria-modal": true, "aria-labelledby": "filters-title" } }}>
       <Stack sx={{ p: 2.5, gap: 2.5 }}>
-        <Typography variant="h2" component="h2">{t("title")}</Typography>
+        <Typography id="filters-title" variant="h2" component="h2">{t("title")}</Typography>
         <TextField label={t("name")} value={draft.text ?? ""} onChange={(e) => setDraft({ ...draft, text: e.target.value || undefined })} />
         <TextField select label={t("sort")} value={draft.sort} onChange={(e) => setDraft({ ...draft, sort: e.target.value as SortKey })}>
           {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => <MenuItem key={k} value={k}>{t(SORT_LABELS[k])}</MenuItem>)}
@@ -71,7 +71,7 @@ export const FiltersSheet = ({ open, filters, bounds, onApply, onClose }: Props)
           </Box>
         )}
         <Stack direction="row" sx={{ justifyContent: "space-between", pt: 1 }}>
-          <Button onClick={() => setDraft({ ...DEFAULTS, visaReady: filters.visaReady })}>{t("clear")}</Button>
+          <Button onClick={() => setDraft({ ...initialFilters, visaReady: filters.visaReady })}>{t("clear")}</Button>
           <Button variant="contained" size="large" onClick={() => { onApply(draft); onClose(); }}>{t("show")}</Button>
         </Stack>
       </Stack>

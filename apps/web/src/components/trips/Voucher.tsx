@@ -4,7 +4,7 @@ import { Alert, Box, Button, Chip, Grid, Paper, Skeleton, Stack, Typography } fr
 import { Print } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { formatIsoDate } from "@wayfin/core";
+import { formatIsoDate, nightsBetween } from "@wayfin/core";
 import { useBookingsQuery } from "@wayfin/api";
 import { asLocale } from "@/i18n/routing";
 import { supportWhatsApp } from "@/lib/backend";
@@ -29,7 +29,7 @@ export const Voucher = ({ id }: { id: string }) => {
     [t("trip.bookingNumber"), booking.voucherCode],
     [t("trip.pin"), booking.pin],
     [t("trip.leadGuest"), booking.leadGuest],
-    [t("trip.dates"), `${fmt(booking.checkIn)} → ${fmt(booking.checkOut)}`],
+    [t("trip.dates"), t("search.range", { start: fmt(booking.checkIn), end: fmt(booking.checkOut), nights: nightsBetween(booking.checkIn, booking.checkOut) })],
     [t("trip.guests"), t("search.partySummary", booking.travellers)],
   ];
 
