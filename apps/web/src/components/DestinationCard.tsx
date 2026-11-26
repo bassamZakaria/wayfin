@@ -3,6 +3,7 @@ import { Box, Chip, Stack, Typography } from "@mui/material";
 import Image from "next/image";
 import type { DestinationView } from "@wayfin/types";
 import { flagOf } from "@/lib/flag";
+import { AnalyticsEvent } from "@/lib/analytics";
 import { BoxLink } from "./links";
 
 const scrim = `linear-gradient(to top, ${colors.overlay}E0, ${colors.overlay}00 62%)`;
@@ -10,6 +11,7 @@ const scrim = `linear-gradient(to top, ${colors.overlay}E0, ${colors.overlay}00 
 export const DestinationCard = ({ d, cta, height = 260, priority = false }: { d: DestinationView; cta: string; height?: number; priority?: boolean }) => (
   <BoxLink
     href={`/destinations/${d.id}`}
+    track={{ event: AnalyticsEvent.DestinationClicked, id: d.id }}
     sx={{ position: "relative", display: "block", height, borderRadius: 5.5, overflow: "hidden", color: "common.white", textDecoration: "none", "&:focus-visible": { outlineOffset: 3 } }}
   >
     <Image src={d.imageUrl} alt="" fill sizes="(min-width: 900px) 33vw, 85vw" style={{ objectFit: "cover" }} priority={priority} />

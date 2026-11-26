@@ -14,6 +14,7 @@ import { FinnSays } from "../Finn";
 import { flagOf } from "@/lib/flag";
 import { toSearchUrl } from "@/lib/searchParams";
 import { localToday } from "@/lib/today";
+import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { Calendar } from "./Calendar";
 import { Stepper } from "./Stepper";
 
@@ -62,6 +63,7 @@ export const SearchWizard = ({ open, onClose, today = localToday(), initialStep 
     if (!search.destinationId || !range) return;
     const q = { destinationId: search.destinationId, ...range, travellers: search.travellers };
     onClose();
+    trackEvent(AnalyticsEvent.SearchSubmitted, { destination: q.destinationId, nights: nightsBetween(q.checkIn, q.checkOut) });
     if (onSearch) onSearch(q);
     else router.push(toSearchUrl(q, search.destinationLabel));
   };

@@ -12,6 +12,8 @@ import { Providers } from "@/components/Providers";
 import { TabBar } from "@/components/TabBar";
 import { ThemeRegistry } from "@/components/ThemeRegistry";
 import { asLocale, dirOf, localeAlternates, routing } from "@/i18n/routing";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./global.css";
 
 const latin = Funnel_Sans({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
@@ -55,6 +57,8 @@ export default async function LocaleLayout({ children, params }: Props) {
             </Providers>
           </ThemeRegistry>
         </NextIntlClientProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

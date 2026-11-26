@@ -2,13 +2,14 @@ import { Box, Chip, Stack, Typography } from "@mui/material";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import type { TravelPackage } from "@wayfin/types";
+import { AnalyticsEvent } from "@/lib/analytics";
 import { CardLink } from "./links";
 import { TicketStub } from "./TicketStub";
 
 export const PackageCard = async ({ p }: { p: TravelPackage }) => {
   const t = await getTranslations("packages");
   return (
-    <CardLink href={`/packages/${p.id}`}>
+    <CardLink href={`/packages/${p.id}`} track={{ event: AnalyticsEvent.DealClicked, id: p.id }}>
       <Box sx={{ position: "relative", height: 150, width: "100%" }}>
         <Image src={p.imageUrl} alt="" fill sizes="(min-width: 900px) 33vw, 100vw" style={{ objectFit: "cover" }} />
         <Chip label={t("nights", { nights: p.nights })} size="small" color="secondary" sx={{ position: "absolute", top: 10, insetInlineStart: 10 }} />

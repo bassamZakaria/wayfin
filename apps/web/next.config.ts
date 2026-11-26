@@ -5,6 +5,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const config: NextConfig = {
   transpilePackages: ["@wayfin/api", "@wayfin/auth", "@wayfin/backend", "@wayfin/core", "@wayfin/i18n", "@wayfin/seed", "@wayfin/types", "@wayfin/ui"],
+  turbopack: { resolveAlias: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ? {} : { "@/lib/firebase": "./src/lib/firebase.off.ts" } },
   images: { remotePatterns: [{ protocol: "https", hostname: "picsum.photos" }, { protocol: "https", hostname: "fastly.picsum.photos" }] },
   async headers() {
     const security = [

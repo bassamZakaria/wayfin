@@ -60,6 +60,11 @@ the lowest-common-denominator UI. React Native Web is the option if a screen eve
   member session cookie (mock: set by `/api/session` on subscribe).
 - **Caching:** RTK Query in the browser; listings and hotel pages are statically generated and revalidated.
   Next step: a Redis cache wrapped around `getSupplier()` so repeated searches don't hit the supplier.
+- **Analytics:** Vercel Web Analytics (page views) and Speed Insights (real-user Core Web Vitals), enabled in the Vercel
+  project. Home-page events: `search_opened`, `search_submitted`, `destination_clicked`, `deal_clicked`
+  (`src/lib/analytics.ts`). Custom events show on Vercel Pro; page views and vitals are free.
+- **Performance:** Lighthouse on the prod build, home page: mobile 89 to 90, desktop 99 to 100, accessibility 100, CLS 0.
+  The Firebase SDK is only bundled when `NEXT_PUBLIC_FIREBASE_API_KEY` is set (`src/lib/firebase.off.ts`).
 - **Demo deploys are `noindex`.** Set `WAYFIN_NOINDEX=0` and `NEXT_PUBLIC_SITE_URL` for a real launch.
 - **Tests:** `pnpm test` (Vitest + Testing Library); `pnpm e2e` runs Playwright on desktop-en, phone-ar and desktop-ar,
   including axe WCAG 2.2 AA checks.
