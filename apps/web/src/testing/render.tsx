@@ -13,13 +13,15 @@ import { createWayfinTheme } from "@/theme";
 
 export const renderWithProviders = (ui: ReactElement, { locale = Locale.En, store = makeStore(createMockDataSource(), { apiBaseUrl: "http://localhost" }), user = null }: { locale?: Locale; store?: AppStore; user?: AuthUser | null } = {}) => ({
   store,
-  ...render(
-    <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC">
-      <ThemeProvider theme={createWayfinTheme(locale === Locale.Ar ? Direction.Rtl : Direction.Ltr)}>
-        <Provider store={store}>
-          <AuthProvider value={{ user, client: createMockAuthClient(), ready: true }}>{ui}</AuthProvider>
-        </Provider>
-      </ThemeProvider>
-    </NextIntlClientProvider>,
-  ),
+  ...render(ui, {
+    wrapper: ({ children }) => (
+      <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+        <ThemeProvider theme={createWayfinTheme(locale === Locale.Ar ? Direction.Rtl : Direction.Ltr)}>
+          <Provider store={store}>
+            <AuthProvider value={{ user, client: createMockAuthClient(), ready: true }}>{children}</AuthProvider>
+          </Provider>
+        </ThemeProvider>
+      </NextIntlClientProvider>
+    ),
+  }),
 });

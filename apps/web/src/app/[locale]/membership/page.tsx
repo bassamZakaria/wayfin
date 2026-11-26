@@ -1,5 +1,5 @@
 import { Grid, Stack, Typography } from "@mui/material";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { getContent } from "@wayfin/backend";
 import { PageSlug } from "@wayfin/types";
 import { Finn } from "@/components/Finn";
@@ -17,7 +17,6 @@ export default async function MembershipPage({ params }: Props) {
   const locale = asLocale((await params).locale);
   setRequestLocale(locale);
   const page = await getContent().getPage(PageSlug.Membership, locale);
-  await getTranslations("membership");
   return (
     <Grid container spacing={4}>
       <Grid size={{ xs: 12, md: 6 }}>

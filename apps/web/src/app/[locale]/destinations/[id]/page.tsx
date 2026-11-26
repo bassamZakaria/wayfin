@@ -1,17 +1,15 @@
-import { colors, radius } from "@wayfin/ui";
 import { Box, Grid, Rating, Stack, Typography } from "@mui/material";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getContent } from "@wayfin/backend";
+import { scrim } from "@/components/DestinationCard";
 import { CardLink } from "@/components/links";
 import { SearchLauncher } from "@/components/search/SearchLauncher";
 import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 export const revalidate = 86400;
-
-const scrim = `linear-gradient(to top, ${colors.overlay}E0, ${colors.overlay}00 62%)`;
 
 export const generateStaticParams = async () => {
   const list = await getContent().getDestinations(routing.defaultLocale);

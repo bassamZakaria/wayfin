@@ -3,7 +3,7 @@
 import { Alert, Button, Paper, Stack, Typography } from "@mui/material";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { usePlan, useSetMemberSessionMutation } from "@wayfin/api";
+import { MEMBER_SESSION_KEY, usePlan, useSetMemberSessionMutation } from "@wayfin/api";
 import { Plan } from "@wayfin/types";
 import { PlanPicker } from "./Paywall";
 import { ButtonLink } from "./links";
@@ -14,7 +14,7 @@ export const MembershipStatus = () => {
   const plan = usePlan();
   const { user, ready } = useAuth();
   const signedIn = !!user && !user.isAnonymous;
-  const [setSession, { isLoading, isError }] = useSetMemberSessionMutation();
+  const [setSession, { isLoading, isError }] = useSetMemberSessionMutation({ fixedCacheKey: MEMBER_SESSION_KEY });
   const [done, setDone] = useState<string | null>(null);
   const cancel = async () => {
     setDone(null);

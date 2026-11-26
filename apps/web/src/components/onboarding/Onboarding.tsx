@@ -1,7 +1,7 @@
 "use client";
 
 import { radius } from "@wayfin/ui";
-import { Alert, Box, Button, Chip, IconButton, LinearProgress, Rating, Skeleton, Stack, TextField, Typography } from "@mui/material";
+import { Box, Button, Chip, IconButton, LinearProgress, Rating, Stack, TextField, Typography } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
@@ -11,8 +11,10 @@ import { AgeBand, CurrencyCode, HotelStyle, TravelFrequency, type Option } from 
 import { useRouter } from "@/i18n/navigation";
 import { asLocale } from "@/i18n/routing";
 import { DirIcon } from "../DirIcon";
+import { ErrorRetry } from "../ErrorRetry";
 import { Finn, FinnSays } from "../Finn";
 import { ButtonLink } from "../links";
+import { Loading } from "../Loading";
 import { useMoney } from "../Money";
 
 enum Step { Hi, Nationality, Currency, Savings, Frequency, Age, Insight, Style, Reviews, Save }
@@ -43,8 +45,8 @@ export const Onboarding = () => {
   const next = () => setStep((s) => Math.min(LAST, s + 1));
   const finish = (to: string) => { dispatch(sessionActions.finishOnboarding()); router.push(to); };
 
-  if (isError) return <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{tc("retry")}</Button>}>{tc("error")}</Alert>;
-  if (!data) return <Skeleton variant="rounded" height={420} />;
+  if (isError) return <ErrorRetry onRetry={refetch} />;
+  if (!data) return <Loading label={tc("loading")} height={420} />;
 
   const persona = personaFor(answers);
   const max = Math.max(...data.savingsByStay.map((s) => s.amountCents));

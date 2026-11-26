@@ -67,7 +67,6 @@
     "visaBody": "Only free-cancellation rooms, with an embassy-ready confirmation",
     "loading": "Finding hotels",
     "error": "We couldn't load hotels right now.",
-    "retry": "Try again",
     "empty": "No hotels match these filters.",
     "clearFilters": "Clear filters",
     "invalid": "This search is missing dates or a destination.",
@@ -192,7 +191,8 @@
     "empty": "No trips yet",
     "emptyBody": "Your next trip is one search away.",
     "start": "Start exploring",
-    "signIn": "Sign in to see your trips"
+    "signIn": "Sign in to see your trips",
+    "noneInTab": "No trips here yet."
   },
   "profile": {
     "title": "Profile",
@@ -299,5 +299,9 @@
     "retry": "Try again",
     "notFound": "We couldn't find that page.",
     "home": "Go home"
+  },
+  "support": {
+    "hello": "Hi Wayfin",
+    "booking": "Booking {code}"
   }
 }

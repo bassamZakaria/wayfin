@@ -3,10 +3,10 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getContent, getSupplier } from "@wayfin/backend";
-import { formatMoney, localeTag } from "@wayfin/core";
+import { formatIsoDate, formatMoney, localeTag } from "@wayfin/core";
 import { PackageBook } from "@/components/PackageBook";
 import { TextLink } from "@/components/links";
-import { TicketStub } from "@/components/TicketStub";
+import { SavingsTicket } from "@/components/TicketStub";
 import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
@@ -31,7 +31,7 @@ export default async function PackagePage({ params }: Props) {
   const p = await getContent().getPackage(id, locale);
   if (!p) notFound();
   const hotel = await getSupplier().getHotel(p.hotelId, locale);
-  const date = (iso: string) => new Intl.DateTimeFormat(localeTag(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const date = (iso: string) => formatIsoDate(iso, locale, { day: "numeric", month: "long", year: "numeric" });
   return (
     <Grid container spacing={4}>
       <Grid size={{ xs: 12, md: 7 }}>
@@ -56,13 +56,10 @@ export default async function PackagePage({ params }: Props) {
       <Grid size={{ xs: 12, md: 5 }}>
         <Paper variant="outlined" sx={{ p: 2.5, position: { md: "sticky" }, top: 16 }}>
           <Stack spacing={2}>
-            <Paper variant="outlined" sx={{ display: "flex", overflow: "hidden", borderRadius: 5.5 }}>
-              <Stack sx={{ flex: 1, p: 2 }}>
-                <Typography variant="caption" color="text.secondary">{t("packages.nights", { nights: p.nights })}</Typography>
-                <Typography sx={{ fontWeight: 700, color: "success.dark" }}>{t("price.youSave", { amount: formatMoney(p.publicTotal - p.priceTotal, p.currency, localeTag(locale)) })}</Typography>
-              </Stack>
-              <TicketStub publicTotal={p.publicTotal} memberTotal={p.priceTotal} />
-            </Paper>
+            <SavingsTicket publicTotal={p.publicTotal} memberTotal={p.priceTotal}>
+              <Typography variant="caption" color="text.secondary">{t("packages.nights", { nights: p.nights })}</Typography>
+              <Typography sx={{ fontWeight: 700, color: "success.dark" }}>{t("price.youSave", { amount: formatMoney(p.publicTotal - p.priceTotal, p.currency, localeTag(locale)) })}</Typography>
+            </SavingsTicket>
             <Typography variant="body2" color="text.secondary">{t("packages.valid", { from: date(p.validFrom), to: date(p.validTo) })}</Typography>
             <PackageBook p={p} />
           </Stack>

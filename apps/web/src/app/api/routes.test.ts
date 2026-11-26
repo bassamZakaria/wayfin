@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SupplierError } from "@wayfin/backend";
+import { Plan } from "@wayfin/types";
 
 vi.mock("@wayfin/backend", async (orig) => {
   const real = await orig<typeof import("@wayfin/backend")>();
@@ -70,12 +71,12 @@ describe("/api/prebook", () => {
 
 describe("/api/session", () => {
   it("sets an httpOnly plan cookie for a paid plan", async () => {
-    const res = await session(post({ plan: "annual" }));
+    const res = await session(post({ plan: Plan.enum.annual }));
     expect(res.headers.get("set-cookie")).toMatch(/wf_plan=annual.*HttpOnly/i);
   });
   it("reports the plan from the cookie, free without one", async () => {
-    expect(await (await readSession(new Request("http://x/api/session", { headers: { cookie: "wf_plan=monthly" } }))).json()).toEqual({ plan: "monthly" });
-    expect(await (await readSession(new Request("http://x/api/session"))).json()).toEqual({ plan: "free" });
+    expect(await (await readSession(new Request("http://x/api/session", { headers: { cookie: `wf_plan=${Plan.enum.monthly}` } }))).json()).toEqual({ plan: Plan.enum.monthly });
+    expect(await (await readSession(new Request("http://x/api/session"))).json()).toEqual({ plan: Plan.enum.free });
   });
   it("rejects an unknown plan", async () => {
     expect((await session(post({ plan: "gold" }))).status).toBe(400);

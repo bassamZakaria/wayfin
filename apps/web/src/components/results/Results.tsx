@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Box, Button, Grid, Paper, Skeleton, Stack, Switch, Typography } from "@mui/material";
+import { Box, Button, Grid, Paper, Skeleton, Stack, Switch, Typography } from "@mui/material";
 import { Tune } from "@mui/icons-material";
 import { visuallyHidden } from "@mui/utils";
 import { useLocale, useTranslations } from "next-intl";
@@ -12,6 +12,7 @@ import { searchActions, useAppDispatch, useAppSelector, useDestinationViewsQuery
 import { Plan, StaySearch } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { fromSearchParams, toHotelUrl } from "@/lib/searchParams";
+import { ErrorRetry } from "../ErrorRetry";
 import { SearchWizard } from "../search/SearchWizard";
 import { FiltersSheet } from "./FiltersSheet";
 import { StayCard } from "./StayCard";
@@ -31,7 +32,7 @@ export const Results = () => {
   const { data: destinations } = useDestinationViewsQuery(locale);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
-  const { data, isLoading, isError, refetch, isFetching } = useSearchStaysQuery(q ?? skipToken);
+  const { currentData, isLoading, isError, refetch, isFetching } = useSearchStaysQuery(q ?? skipToken);
   const key = q ? JSON.stringify(q) : "";
 
   const label = parsed?.label;
@@ -45,8 +46,8 @@ export const Results = () => {
 
   useEffect(() => { dispatch(searchActions.scopePrice(`${key}|${plan}`)); }, [dispatch, key, plan]);
 
-  const shown = useMemo(() => (data ? applyStayFilters(data, filters) : []), [data, filters]);
-  const bounds = useMemo(() => (data ? stayPriceBounds(data) : null), [data]);
+  const shown = useMemo(() => (currentData ? applyStayFilters(currentData, filters) : []), [currentData, filters]);
+  const bounds = useMemo(() => (currentData ? stayPriceBounds(currentData) : null), [currentData]);
 
   if (!q) {
     return (
@@ -64,16 +65,16 @@ export const Results = () => {
 
   return (
     <Stack spacing={2}>
-      <Paper variant="outlined" sx={{ borderRadius: 3.5, px: 2, py: 1, display: "flex", alignItems: "center", gap: 1.5 }}>
+      <Paper variant="outlined" sx={{ px: 2, py: 1, display: "flex", alignItems: "center", gap: 1.5 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography component="h1" sx={{ fontWeight: 600, fontSize: 16 }}>{place}</Typography>
           <Typography variant="caption" color="text.secondary">{summary}</Typography>
         </Box>
         <Button onClick={() => setWizardOpen(true)} variant="text">{t("results.editSearch")}</Button>
-        <Button onClick={() => setFiltersOpen(true)} startIcon={<Tune />} variant="outlined" disabled={!data}>{t("results.filters")}</Button>
+        <Button onClick={() => setFiltersOpen(true)} startIcon={<Tune />} variant="outlined" disabled={!currentData}>{t("results.filters")}</Button>
       </Paper>
 
-      <Paper variant="outlined" sx={{ bgcolor: "primary.contrastText", borderRadius: 3.5, px: 2, py: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
+      <Paper variant="outlined" sx={{ px: 2, py: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
         <Box>
           <Typography id="visa-title" sx={{ fontWeight: 600, color: "primary.main" }}>{t("results.visaTitle")}</Typography>
           <Typography variant="body2" color="text.secondary">{t("results.visaBody")}</Typography>
@@ -82,8 +83,8 @@ export const Results = () => {
       </Paper>
 
       {isError ? (
-        <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()} disabled={isFetching}>{t("results.retry")}</Button>}>{t("results.error")}</Alert>
-      ) : isLoading ? (
+        <ErrorRetry onRetry={refetch} disabled={isFetching} message={t("results.error")} />
+      ) : !currentData && (isLoading || isFetching) ? (
         <Grid container spacing={2} role="status">
           <Box component="span" sx={visuallyHidden}>{t("results.loading")}</Box>
           {Array.from({ length: SKELETONS }, (_, i) => <Grid key={i} size={{ xs: 12, md: 6 }}><Skeleton variant="rounded" height={280} sx={{ borderRadius: 5.5 }} /></Grid>)}

@@ -1,8 +1,7 @@
-"use client";
-
-import { Box, Stack, Typography } from "@mui/material";
+import { Box, Paper, Stack, Typography } from "@mui/material";
 import { LockOutlined } from "@mui/icons-material";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { savingPercent } from "@wayfin/core";
 import { colors } from "@wayfin/ui";
 import { Money } from "./Money";
@@ -38,3 +37,10 @@ export const TicketStub = ({ publicTotal, memberTotal, member, width = 112 }: Pr
     </Stack>
   );
 };
+
+export const SavingsTicket = ({ children, ...stub }: Props & { children: ReactNode }) => (
+  <Paper variant="outlined" sx={{ display: "flex", overflow: "hidden", borderRadius: 5.5 }}>
+    <Stack sx={{ flex: 1, p: 2, gap: 0.5 }}>{children}</Stack>
+    <TicketStub {...stub} />
+  </Paper>
+);

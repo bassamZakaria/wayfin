@@ -11,7 +11,7 @@ import { TicketStub } from "../TicketStub";
 
 export const RefundChip = ({ refundable }: { refundable: boolean }) => {
   const t = useTranslations("price");
-  return <Chip size="small" label={refundable ? t("refundable") : t("nonRefundable")} sx={{ bgcolor: refundable ? colors.successSoft : colors.dangerSoft, color: refundable ? colors.successInk : colors.dangerInk, fontWeight: 500, alignSelf: "flex-start" }} />;
+  return <Chip size="small" label={refundable ? t("refundable") : t("nonRefundable")} sx={{ bgcolor: refundable ? colors.successSoft : colors.dangerSoft, color: refundable ? colors.successInk : colors.dangerInk, alignSelf: "flex-start" }} />;
 };
 
 export const StayCard = ({ offer, href, member }: { offer: StayOffer; href: string; member: boolean }) => {

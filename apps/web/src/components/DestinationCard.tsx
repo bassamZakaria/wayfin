@@ -6,7 +6,7 @@ import { flagOf } from "@/lib/flag";
 import { AnalyticsEvent } from "@/lib/analytics";
 import { BoxLink } from "./links";
 
-const scrim = `linear-gradient(to top, ${colors.overlay}E0, ${colors.overlay}00 62%)`;
+export const scrim = `linear-gradient(to top, ${colors.overlay}E0, ${colors.overlay}00 62%)`;
 
 export const DestinationCard = ({ d, cta, height = 260, priority = false }: { d: DestinationView; cta: string; height?: number; priority?: boolean }) => (
   <BoxLink

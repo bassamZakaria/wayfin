@@ -61,7 +61,7 @@ export const Welcome = () => {
       />
       {blocked && <Typography id="agree-error" role="alert" color="error" variant="body2">{t("agreeRequired")}</Typography>}
       {failed && <Alert severity="error">{tc("error")}</Alert>}
-      <Button onClick={() => { void client.continueAsGuest().then(() => router.push(next)); }}>{t("guest")}</Button>
+      <Button onClick={() => { setFailed(false); void client.continueAsGuest().then(() => router.push(next)).catch(() => setFailed(true)); }}>{t("guest")}</Button>
     </Stack>
   );
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { Autocomplete, Box, Button, Dialog, DialogContent, Drawer, IconButton, Stack, TextField, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { Autocomplete, Box, Button, Dialog, DialogContent, Drawer, IconButton, Stack, TextField, Typography } from "@mui/material";
 import { Close } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
@@ -11,6 +11,7 @@ import { useRouter } from "@/i18n/navigation";
 import { asLocale } from "@/i18n/routing";
 import { useAuth } from "../Providers";
 import { FinnSays } from "../Finn";
+import { bottomSheetPaper, usePhone } from "../sheet";
 import { flagOf } from "@/lib/flag";
 import { toSearchUrl } from "@/lib/searchParams";
 import { localToday } from "@/lib/today";
@@ -33,8 +34,7 @@ type Props = {
 export const SearchWizard = ({ open, onClose, today = localToday(), initialStep = WizardStep.Where, destination, onSearch }: Props) => {
   const t = useTranslations("search");
   const locale = asLocale(useLocale());
-  const theme = useTheme();
-  const phone = useMediaQuery(theme.breakpoints.down("md"));
+  const phone = usePhone();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const search = useAppSelector((s) => s.search);
@@ -140,7 +140,7 @@ export const SearchWizard = ({ open, onClose, today = localToday(), initialStep 
   );
 
   return phone ? (
-    <Drawer anchor="bottom" open={open} onClose={onClose} slotProps={{ paper: { sx: { borderStartStartRadius: 22, borderStartEndRadius: 22, maxHeight: "92vh" }, role: "dialog", "aria-modal": true, "aria-labelledby": titleId } }}>
+    <Drawer anchor="bottom" open={open} onClose={onClose} slotProps={{ paper: bottomSheetPaper(titleId) }}>
       {body}
     </Drawer>
   ) : (

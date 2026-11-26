@@ -10,24 +10,26 @@ import { useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { formatIsoDate, priceOf } from "@wayfin/core";
 import { useDestinationViewsQuery, usePlan, useMemberSessionQuery, useStayRatesQuery } from "@wayfin/api";
-import { Plan, StaySearch, type Amenity, type HotelContent, type RateOffer } from "@wayfin/types";
+import { Amenity, Plan, StaySearch, type HotelContent, type RateOffer } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
-import { supportWhatsApp } from "@/lib/backend";
 import { fromSearchParams, toBookUrl, toHotelUrl } from "@/lib/searchParams";
 import { useRouter } from "@/i18n/navigation";
+import { ErrorRetry } from "../ErrorRetry";
 import { FinnSays } from "../Finn";
 import { ButtonLink } from "../links";
 import { Loading } from "../Loading";
-import { Money, useMoney } from "../Money";
+import { Money, PriceTotal, useMoney } from "../Money";
 import { Paywall } from "../Paywall";
 import { useAuth } from "../Providers";
 import { RefundChip } from "../results/StayCard";
 import { SearchWizard, WizardStep } from "../search/SearchWizard";
-import { TicketStub } from "../TicketStub";
+import { SupportLink } from "../SupportLink";
+import { SavingsTicket } from "../TicketStub";
 
 const AMENITY_ICONS: Record<Amenity, SvgIconComponent> = {
-  spa: Spa, internet: Wifi, shower: Shower, bath: Bathtub, "tea-coffee": Coffee, safe: Lock, tv: Tv, minibar: Kitchen,
-  pool: Pool, gym: FitnessCenter, breakfast: FreeBreakfast, parking: LocalParking,
+  [Amenity.enum.spa]: Spa, [Amenity.enum.internet]: Wifi, [Amenity.enum.shower]: Shower, [Amenity.enum.bath]: Bathtub, [Amenity.enum["tea-coffee"]]: Coffee,
+  [Amenity.enum.safe]: Lock, [Amenity.enum.tv]: Tv, [Amenity.enum.minibar]: Kitchen, [Amenity.enum.pool]: Pool, [Amenity.enum.gym]: FitnessCenter,
+  [Amenity.enum.breakfast]: FreeBreakfast, [Amenity.enum.parking]: LocalParking,
 };
 const AMENITIES_PREVIEW = 8;
 
@@ -47,7 +49,7 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
   const parsed = fromSearchParams(params, hotel.destinationId);
   const q = parsed ? StaySearch.safeParse({ ...parsed, locale }) : null;
   const search = q?.success ? q.data : null;
-  const { data: offer, isLoading, isError, error, refetch } = useStayRatesQuery(search ? { hotelId: hotel.id, search } : skipToken);
+  const { currentData: offer, isLoading, isError, error, refetch } = useStayRatesQuery(search ? { hotelId: hotel.id, search } : skipToken);
   const [chosen, setChosen] = useState<string | null>(null);
   const [paywall, setPaywall] = useState(false);
   const [wizard, setWizard] = useState(false);
@@ -107,7 +109,7 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
           <Box sx={{ mt: 3 }}>
             <FinnSays>
               {t("hotel.help")}{" "}
-              <Box component="a" href={supportWhatsApp(`${hotel.name}`)} target="_blank" rel="noopener" sx={{ color: "primary.main", fontWeight: 600 }}>{t("hotel.whatsapp")}</Box>
+              <SupportLink message={hotel.name} sx={{ fontWeight: 600 }} />
             </FinnSays>
           </Box>
         </Grid>
@@ -118,30 +120,27 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
           ) : noRooms ? (
             <Alert severity="info" action={<Button color="inherit" onClick={() => setWizard(true)}>{t("results.changeSearch")}</Button>}>{t("hotel.noRooms")}</Alert>
           ) : isError ? (
-            <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t("results.retry")}</Button>}>{t("common.error")}</Alert>
+            <ErrorRetry onRetry={refetch} />
           ) : isLoading || !offer ? (
             <Loading label={t("hotel.loadingRates")} height={160} />
           ) : (
             <Stack spacing={1.5}>
               {rate && (
-                <Paper variant="outlined" sx={{ display: "flex", overflow: "hidden", borderRadius: 5.5 }}>
-                  <Stack sx={{ flex: 1, p: 2, gap: 0.5 }}>
-                    <Typography variant="caption" color="text.secondary">{t("price.memberPrice")} · {t("price.nights", { nights: offer.nights })}</Typography>
-                    {rate.memberTotal !== undefined ? (
-                      <Typography sx={{ fontSize: 22, fontWeight: 700, color: "success.dark" }}>{t("price.youSave", { amount: money(rate.publicTotal - rate.memberTotal) })}</Typography>
-                    ) : member ? null : (
-                      <Typography sx={{ fontWeight: 600, color: "secondary.main" }}>{t("price.reveal")}</Typography>
-                    )}
-                    <RefundChip refundable={rate.refundable} />
-                    {rate.refundable && rate.cancelUntil && <Typography variant="caption" color="text.secondary">{t("price.refundableUntil", { date: fmt(rate.cancelUntil) })}</Typography>}
-                  </Stack>
-                  <TicketStub publicTotal={rate.publicTotal} memberTotal={rate.memberTotal} member={member} />
-                </Paper>
+                <SavingsTicket publicTotal={rate.publicTotal} memberTotal={rate.memberTotal} member={member}>
+                  <Typography variant="caption" color="text.secondary">{t("price.memberPrice")} · {t("price.nights", { nights: offer.nights })}</Typography>
+                  {rate.memberTotal !== undefined ? (
+                    <Typography sx={{ fontSize: 22, fontWeight: 700, color: "success.dark" }}>{t("price.youSave", { amount: money(rate.publicTotal - rate.memberTotal) })}</Typography>
+                  ) : member ? null : (
+                    <Typography sx={{ fontWeight: 600, color: "secondary.main" }}>{t("price.reveal")}</Typography>
+                  )}
+                  <RefundChip refundable={rate.refundable} />
+                  {rate.refundable && rate.cancelUntil && <Typography variant="caption" color="text.secondary">{t("price.refundableUntil", { date: fmt(rate.cancelUntil) })}</Typography>}
+                </SavingsTicket>
               )}
               <Typography variant="h3" component="h2" sx={{ pt: 1 }}>{t("hotel.rooms")}</Typography>
               {offer.rates.map((r) => (
                 <Paper key={r.offerId} component="button" type="button" variant="outlined" onClick={() => setChosen(r.offerId)} aria-pressed={rate?.offerId === r.offerId}
-                  sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2, p: 1.5, textAlign: "start", font: "inherit", cursor: "pointer", borderWidth: 2, borderColor: rate?.offerId === r.offerId ? "primary.main" : "divider", borderRadius: 3.5, bgcolor: "background.paper" }}>
+                  sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2, p: 1.5, textAlign: "start", font: "inherit", cursor: "pointer", borderWidth: 2, borderColor: rate?.offerId === r.offerId ? "primary.main" : "divider" }}>
                   <Stack sx={{ gap: 0.5 }}>
                     <Typography variant="body2" sx={{ fontWeight: 600 }}><bdi>{r.roomName}</bdi></Typography>
                     <RefundChip refundable={r.refundable} />
@@ -159,10 +158,7 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
           <Box>
             <Typography variant="caption" color="text.secondary">{t("price.totalForStay")}</Typography>
             {rate ? (
-              <Stack direction="row" sx={{ gap: 1, alignItems: "baseline" }}>
-                {rate.memberTotal !== undefined && <Typography component="s" color="text.secondary" variant="body2"><Money cents={rate.publicTotal} /></Typography>}
-                <Typography sx={{ fontWeight: 700, fontSize: 20 }}><Money cents={priceOf(rate)} /></Typography>
-              </Stack>
+              <PriceTotal publicTotal={rate.publicTotal} total={priceOf(rate)} />
             ) : <Typography color="text.secondary">—</Typography>}
           </Box>
           {cta}

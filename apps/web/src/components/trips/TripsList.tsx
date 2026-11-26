@@ -1,23 +1,34 @@
 "use client";
 
-import { Alert, Box, Card, CardActionArea, Chip, Skeleton, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { Box, Card, CardActionArea, Chip, Stack, Tab, Tabs, Typography, type ChipProps } from "@mui/material";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { formatIsoDate, nightsBetween } from "@wayfin/core";
 import { localToday } from "@/lib/today";
 import { useBookingsQuery } from "@wayfin/api";
-import type { Booking } from "@wayfin/types";
+import { BookingStatus } from "@wayfin/types";
 import { Link } from "@/i18n/navigation";
 import { asLocale } from "@/i18n/routing";
+import { ErrorRetry } from "../ErrorRetry";
 import { Finn } from "../Finn";
 import { ButtonLink } from "../links";
+import { Loading } from "../Loading";
 import { useMoney } from "../Money";
 import { useAuth } from "../Providers";
 
 enum TripTab { Upcoming = "upcoming", Past = "past" }
 
-export const statusKey = (s: Booking["status"]) => ({ confirmed: "statusConfirmed", cancelled: "statusCancelled", refunded: "statusRefunded" } as const)[s];
+const STATUS_KEYS = {
+  [BookingStatus.enum.confirmed]: "statusConfirmed", [BookingStatus.enum.cancelled]: "statusCancelled", [BookingStatus.enum.refunded]: "statusRefunded",
+} as const satisfies Record<BookingStatus, string>;
+
+export const statusKey = (s: BookingStatus) => STATUS_KEYS[s];
+
+export const BookingStatusChip = ({ status, size }: { status: BookingStatus; size?: ChipProps["size"] }) => {
+  const t = useTranslations("trip");
+  return <Chip size={size} label={t(statusKey(status))} color={status === BookingStatus.enum.confirmed ? "success" : "default"} />;
+};
 
 export const TripsList = ({ today = localToday() }: { today?: string }) => {
   const t = useTranslations();
@@ -37,8 +48,8 @@ export const TripsList = ({ today = localToday() }: { today?: string }) => {
       </Stack>
     );
   }
-  if (isError) return <Alert severity="error" action={<Box component="button" onClick={() => refetch()}>{t("common.retry")}</Box>}>{t("common.error")}</Alert>;
-  if (!ready || isLoading || !data) return <Skeleton variant="rounded" height={200} />;
+  if (isError) return <ErrorRetry onRetry={refetch} />;
+  if (!ready || isLoading || !data) return <Loading label={t("common.loading")} height={200} />;
 
   if (data.length === 0) {
     return (
@@ -58,6 +69,7 @@ export const TripsList = ({ today = localToday() }: { today?: string }) => {
         <Tab value={TripTab.Upcoming} label={t("trips.upcoming")} />
         <Tab value={TripTab.Past} label={t("trips.past")} />
       </Tabs>
+      {list.length === 0 && <Typography color="text.secondary">{t("trips.noneInTab")}</Typography>}
       {list.map((b) => (
         <Card key={b.id}>
           <CardActionArea component={Link} href={`/trips/${b.id}`} sx={{ p: 2 }}>
@@ -68,7 +80,7 @@ export const TripsList = ({ today = localToday() }: { today?: string }) => {
                 <Typography variant="caption" color="text.secondary">{t("trip.bookingNumber")}: <bdi>{b.voucherCode}</bdi></Typography>
               </Box>
               <Stack sx={{ alignItems: "flex-end", gap: 1 }}>
-                <Chip size="small" label={t(`trip.${statusKey(b.status)}`)} color={b.status === "confirmed" ? "success" : "default"} />
+                <BookingStatusChip size="small" status={b.status} />
                 <Typography sx={{ fontWeight: 600 }}><bdi>{money(b.total)}</bdi></Typography>
               </Stack>
             </Stack>

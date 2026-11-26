@@ -1,15 +1,18 @@
 "use client";
 
-import { Box, Button, Chip, Drawer, MenuItem, Slider, Stack, TextField, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { Box, Button, Chip, Drawer, MenuItem, Slider, Stack, TextField, Typography } from "@mui/material";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import type { Filters, SortKey } from "@wayfin/types";
+import { RefundFilter, SortKey, type Filters } from "@wayfin/types";
 import { initialFilters } from "@wayfin/api";
 import { useMoney } from "../Money";
+import { bottomSheetPaper, usePhone } from "../sheet";
 
 const STAR_OPTIONS = [5, 4, 3, 2, 1];
-const SORT_LABELS: Record<SortKey, string> = { "stars-desc": "sortStars", "price-asc": "sortPriceAsc", "price-desc": "sortPriceDesc", "saving-desc": "sortSaving" };
-const REFUND_OPTIONS = [{ value: "refundable", key: "refundable" }, { value: "non-refundable", key: "nonRefundable" }] as const;
+const SORT_LABELS: Record<SortKey, string> = {
+  [SortKey.enum["stars-desc"]]: "sortStars", [SortKey.enum["price-asc"]]: "sortPriceAsc", [SortKey.enum["price-desc"]]: "sortPriceDesc", [SortKey.enum["saving-desc"]]: "sortSaving",
+};
+const REFUND_OPTIONS = [{ value: RefundFilter.enum.refundable, key: "refundable" }, { value: RefundFilter.enum["non-refundable"], key: "nonRefundable" }] as const;
 
 type Props = { open: boolean; filters: Filters; bounds: { min: number; max: number } | null; onApply: (f: Filters) => void; onClose: () => void };
 
@@ -18,18 +21,17 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
 export const FiltersSheet = ({ open, filters, bounds, onApply, onClose }: Props) => {
   const t = useTranslations("filters");
   const money = useMoney();
-  const theme = useTheme();
-  const phone = useMediaQuery(theme.breakpoints.down("md"));
+  const phone = usePhone();
   const [draft, setDraft] = useState<Filters>(filters);
   useEffect(() => { if (open) setDraft(filters); }, [open, filters]);
 
   return (
-    <Drawer anchor={phone ? "bottom" : "right"} open={open} onClose={onClose} slotProps={{ paper: { sx: { width: { md: 420 }, borderStartStartRadius: { xs: 22, md: 0 }, borderStartEndRadius: { xs: 22, md: 0 }, maxHeight: { xs: "92vh", md: "100%" } }, role: "dialog", "aria-modal": true, "aria-labelledby": "filters-title" } }}>
+    <Drawer anchor={phone ? "bottom" : "right"} open={open} onClose={onClose} slotProps={{ paper: bottomSheetPaper("filters-title", 420) }}>
       <Stack sx={{ p: 2.5, gap: 2.5 }}>
         <Typography id="filters-title" variant="h2" component="h2">{t("title")}</Typography>
         <TextField label={t("name")} value={draft.text ?? ""} onChange={(e) => setDraft({ ...draft, text: e.target.value || undefined })} />
-        <TextField select label={t("sort")} value={draft.sort} onChange={(e) => setDraft({ ...draft, sort: e.target.value as SortKey })}>
-          {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => <MenuItem key={k} value={k}>{t(SORT_LABELS[k])}</MenuItem>)}
+        <TextField select label={t("sort")} value={draft.sort} onChange={(e) => setDraft({ ...draft, sort: SortKey.parse(e.target.value) })}>
+          {SortKey.options.map((k) => <MenuItem key={k} value={k}>{t(SORT_LABELS[k])}</MenuItem>)}
         </TextField>
         <Box component="fieldset" sx={{ border: 0, p: 0, m: 0 }}>
           <Typography component="legend" sx={{ fontWeight: 600, mb: 1 }}>{t("refund")}</Typography>

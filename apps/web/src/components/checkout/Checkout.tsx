@@ -12,9 +12,10 @@ import { ApiError, CurrencyCode, Plan, StaySearch, SupplierErrorCode, type Hotel
 import { useRouter } from "@/i18n/navigation";
 import { asLocale } from "@/i18n/routing";
 import { fromSearchParams } from "@/lib/searchParams";
+import { ErrorRetry } from "../ErrorRetry";
 import { ButtonLink } from "../links";
 import { Loading } from "../Loading";
-import { useMoney } from "../Money";
+import { PriceTotal, useMoney } from "../Money";
 import { useAuth } from "../Providers";
 import { RefundChip } from "../results/StayCard";
 
@@ -57,10 +58,10 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
     );
   }
   if (isError && error && "status" in error && error.status === 404) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
-  if (isError) return <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t("common.retry")}</Button>}>{t("common.error")}</Alert>;
+  if (isError) return <ErrorRetry onRetry={refetch} />;
   if (!search || (!offerId && !packageId)) return <Alert severity="warning">{t("results.invalid")}</Alert>;
   if ((pkgError && "status" in pkgError && pkgError.status === 404) || (pkg && !fitsPackage(pkg, hotel.id, search))) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
-  if (pkgError) return <Alert severity="error" action={<Button color="inherit" onClick={() => refetchPkg()}>{t("common.retry")}</Button>}>{t("common.error")}</Alert>;
+  if (pkgError) return <ErrorRetry onRetry={refetchPkg} />;
   if (isLoading || (packageId && !pkg)) return <Loading label={t("common.loading")} height={320} />;
   if (offerId && !rate) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
 
@@ -122,11 +123,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
       <Paper variant="outlined" sx={{ p: 2 }}>
         <Stack direction="row" sx={{ justifyContent: "space-between" }}>
           <Typography>{t("price.totalForStay")}</Typography>
-          <Stack direction="row" sx={{ gap: 1, alignItems: "baseline" }}>
-            {rate && rate.publicTotal > total && <Typography component="s" color="text.secondary" variant="body2"><bdi>{money(rate.publicTotal)}</bdi></Typography>}
-            {pkg && pkg.publicTotal > total && <Typography component="s" color="text.secondary" variant="body2"><bdi>{money(pkg.publicTotal)}</bdi></Typography>}
-            <Typography sx={{ fontWeight: 700, fontSize: 20 }}><bdi>{money(total)}</bdi></Typography>
-          </Stack>
+          <PriceTotal publicTotal={pkg?.publicTotal ?? rate?.publicTotal} total={total} />
         </Stack>
         <Divider sx={{ my: 1.5 }} />
         <Typography variant="caption" color="text.secondary">{t("price.total")}</Typography>

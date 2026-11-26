@@ -18,9 +18,10 @@ export const Profile = () => {
   const { user, client, ready } = useAuth();
   const router = useRouter();
   const plan = usePlan();
-  const [setSession] = useSetMemberSessionMutation();
+  const [setSession, { isLoading: signingOut }] = useSetMemberSessionMutation();
   const [signOutFailed, setSignOutFailed] = useState(false);
   const signOut = async () => {
+    setSignOutFailed(false);
     const res = await setSession(Plan.enum.free);
     if ("error" in res) return setSignOutFailed(true);
     await client.signOut();
@@ -61,7 +62,7 @@ export const Profile = () => {
       ))}
       {signOutFailed && <Alert severity="error">{t("common.error")}</Alert>}
       {ready && (user && !user.isAnonymous ? (
-        <Button color="error" variant="outlined" onClick={() => void signOut()}>{t("profile.signOut")}</Button>
+        <Button color="error" variant="outlined" onClick={() => void signOut()} disabled={signingOut}>{t("profile.signOut")}</Button>
       ) : (
         <ButtonLink href="/welcome?next=/profile" variant="contained">{t("profile.signIn")}</ButtonLink>
       ))}

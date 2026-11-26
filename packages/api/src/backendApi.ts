@@ -7,6 +7,8 @@ export type BackendExtra = { apiBaseUrl?: string };
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = (args, api, extra) =>
   fetchBaseQuery({ baseUrl: (api.extra as BackendExtra).apiBaseUrl ?? "", credentials: "include" })(args, api, extra);
 
+export const MEMBER_SESSION_KEY = "member-session";
+
 export enum BackendTag { Stay = "Stay", Session = "Session" }
 
 export const backendApi = createApi({

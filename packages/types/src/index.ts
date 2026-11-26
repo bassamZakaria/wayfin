@@ -94,10 +94,13 @@ export type PrebookResult = { offerId: string; prebookId: string; total: number;
 export const SortKey = z.enum(["stars-desc", "price-asc", "price-desc", "saving-desc"]);
 export type SortKey = z.infer<typeof SortKey>;
 
+export const RefundFilter = z.enum(["refundable", "non-refundable"]);
+export type RefundFilter = z.infer<typeof RefundFilter>;
+
 export const Filters = z.object({
   text: z.string().optional(),
   sort: SortKey.default("stars-desc"),
-  refund: z.array(z.enum(["refundable", "non-refundable"])).default([]),
+  refund: z.array(RefundFilter).default([]),
   stars: z.array(z.number().int().min(1).max(5)).default([]),
   priceMin: z.number().int().nonnegative().optional(),
   priceMax: z.number().int().nonnegative().optional(),
@@ -148,6 +151,7 @@ export const UserProfile = z.object({
 export type UserProfile = z.infer<typeof UserProfile>;
 
 export const BookingStatus = z.enum(["confirmed", "cancelled", "refunded"]);
+export type BookingStatus = z.infer<typeof BookingStatus>;
 export const Booking = z.object({
   id: z.string(),
   uid: z.string(),

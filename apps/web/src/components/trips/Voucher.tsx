@@ -1,28 +1,41 @@
 "use client";
 
-import { Alert, Box, Button, Chip, Grid, Paper, Skeleton, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Grid, Paper, Stack, Typography } from "@mui/material";
 import { Print } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { formatIsoDate, nightsBetween } from "@wayfin/core";
 import { useBookingsQuery } from "@wayfin/api";
 import { asLocale } from "@/i18n/routing";
-import { supportWhatsApp } from "@/lib/backend";
+import { ErrorRetry } from "../ErrorRetry";
 import { Finn, FinnSays } from "../Finn";
+import { ButtonLink } from "../links";
+import { Loading } from "../Loading";
 import { useMoney } from "../Money";
 import { useAuth } from "../Providers";
-import { statusKey } from "./TripsList";
+import { SupportLink } from "../SupportLink";
+import { BookingStatusChip } from "./TripsList";
 
 export const Voucher = ({ id }: { id: string }) => {
   const t = useTranslations();
   const money = useMoney();
   const locale = asLocale(useLocale());
   const { user, ready } = useAuth();
-  const { data, isLoading } = useBookingsQuery(user ? user.uid : skipToken);
+  const { data, isLoading, isError, refetch } = useBookingsQuery(user ? user.uid : skipToken);
   const booking = data?.find((b) => b.id === id);
   const fmt = (iso: string) => formatIsoDate(iso, locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-  if (!ready || isLoading) return <Skeleton variant="rounded" height={320} />;
+  if (ready && !user) {
+    return (
+      <Stack sx={{ alignItems: "center", textAlign: "center", gap: 2, py: 6 }}>
+        <Finn size={96} sleepy />
+        <Typography>{t("trips.signIn")}</Typography>
+        <ButtonLink href={`/welcome?next=${encodeURIComponent(`/trips/${id}`)}`} variant="contained">{t("profile.signIn")}</ButtonLink>
+      </Stack>
+    );
+  }
+  if (isError) return <ErrorRetry onRetry={refetch} />;
+  if (!ready || isLoading) return <Loading label={t("common.loading")} height={320} />;
   if (!booking) return <Alert severity="warning">{t("common.notFound")}</Alert>;
 
   const rows = [
@@ -46,7 +59,7 @@ export const Voucher = ({ id }: { id: string }) => {
             <Typography variant="h2">{booking.hotelName ?? booking.hotelId}</Typography>
             {booking.roomName && <Typography variant="body2"><bdi>{booking.roomName}</bdi></Typography>}
           </Box>
-          <Chip label={t(`trip.${statusKey(booking.status)}`)} color={booking.status === "confirmed" ? "success" : "default"} />
+          <BookingStatusChip status={booking.status} />
         </Stack>
         <Grid container spacing={2} component="dl" sx={{ m: 0 }}>
           {rows.map(([k, v]) => (
@@ -67,7 +80,7 @@ export const Voucher = ({ id }: { id: string }) => {
       <Box className="no-print">
         <FinnSays>
           {t("hotel.help")}{" "}
-          <Box component="a" href={supportWhatsApp(`Booking ${booking.voucherCode}`)} target="_blank" rel="noopener" sx={{ color: "primary.main", fontWeight: 600 }}>{t("hotel.whatsapp")}</Box>
+          <SupportLink message={t("support.booking", { code: booking.voucherCode })} sx={{ fontWeight: 600 }} />
         </FinnSays>
       </Box>
     </Stack>

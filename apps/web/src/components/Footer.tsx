@@ -1,8 +1,8 @@
-import { Box, Container, Grid, Link as MuiLink, Stack, Typography } from "@mui/material";
+import { Box, Container, Grid, Stack, Typography } from "@mui/material";
 import { getTranslations } from "next-intl/server";
 import { PageSlug } from "@wayfin/types";
 import { TextLink } from "./links";
-import { supportWhatsApp } from "@/lib/backend";
+import { SupportLink } from "./SupportLink";
 
 export const Footer = async () => {
   const t = await getTranslations();
@@ -18,7 +18,7 @@ export const Footer = async () => {
           <Grid size={{ xs: 12, md: 4 }}>
             <Typography sx={{ fontWeight: 700, color: "primary.main" }} lang="en">Wayfin</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{t("footer.tagline")}</Typography>
-            <MuiLink href={supportWhatsApp("Hi Wayfin")} target="_blank" rel="noopener" variant="body2" sx={{ display: "inline-block", mt: 1 }}>{t("hotel.whatsapp")}</MuiLink>
+            <SupportLink message={t("support.hello")} variant="body2" sx={{ display: "inline-block", mt: 1 }} />
           </Grid>
           {groups.map((g) => (
             <Grid key={g.title} size={{ xs: 6, md: 2.66 }}>

@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { Skeleton } from "@mui/material";
 import { getSupplier } from "@wayfin/backend";
 import { Checkout } from "@/components/checkout/Checkout";
+import { Loading } from "@/components/Loading";
 import { asLocale } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
@@ -19,5 +19,6 @@ export default async function BookPage({ params }: Props) {
   setRequestLocale(locale);
   const hotel = await getSupplier().getHotel(id, locale);
   if (!hotel) notFound();
-  return <Suspense fallback={<Skeleton variant="rounded" height={320} />}><Checkout hotel={hotel} /></Suspense>;
+  const t = await getTranslations("common");
+  return <Suspense fallback={<Loading label={t("loading")} height={320} />}><Checkout hotel={hotel} /></Suspense>;
 }

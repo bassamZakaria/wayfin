@@ -1,14 +1,16 @@
 "use client";
 
-import { Alert, Box, Button, Chip, Dialog, DialogContent, FormControlLabel, IconButton, Radio, RadioGroup, Skeleton, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, Dialog, DialogContent, FormControlLabel, IconButton, Radio, RadioGroup, Stack, Typography } from "@mui/material";
 import { Close } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { annualSavingCents } from "@wayfin/core";
-import { usePlansQuery, useSetMemberSessionMutation } from "@wayfin/api";
+import { MEMBER_SESSION_KEY, usePlansQuery, useSetMemberSessionMutation } from "@wayfin/api";
 import { Plan } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
+import { ErrorRetry } from "./ErrorRetry";
 import { Finn } from "./Finn";
+import { Loading } from "./Loading";
 import { useMoney } from "./Money";
 
 const MONTHS_IN_YEAR = 12;
@@ -19,7 +21,7 @@ export const PlanPicker = ({ onSubscribed }: { onSubscribed?: () => void }) => {
   const locale = asLocale(useLocale());
   const money = useMoney();
   const { data: plans, isError, refetch } = usePlansQuery(locale);
-  const [setSession, { isLoading, isError: failed }] = useSetMemberSessionMutation();
+  const [setSession, { isLoading, isError: failed }] = useSetMemberSessionMutation({ fixedCacheKey: MEMBER_SESSION_KEY });
   const [plan, setPlan] = useState<Plan>(Plan.enum.annual);
 
   const subscribe = async () => {
@@ -28,8 +30,8 @@ export const PlanPicker = ({ onSubscribed }: { onSubscribed?: () => void }) => {
     onSubscribed?.();
   };
 
-  if (isError) return <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{tc("retry")}</Button>}>{tc("error")}</Alert>;
-  if (!plans) return <Skeleton variant="rounded" height={180} />;
+  if (isError) return <ErrorRetry onRetry={refetch} />;
+  if (!plans) return <Loading label={tc("loading")} height={180} />;
 
   return (
     <Stack spacing={2}>
