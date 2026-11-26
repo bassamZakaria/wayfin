@@ -51,7 +51,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               <Box component="a" href="#main" className="skip-link">{t("skip")}</Box>
               <AppHeader />
               <PromoBanner locale={locale} />
-              <Container component="main" id="main" maxWidth="lg" sx={{ pt: 2, pb: { xs: 4, md: 6 } }}>{children}</Container>
+              <Container component="main" id="main" maxWidth="lg" sx={{ flex: "1 0 auto", pt: 2, pb: { xs: 4, md: 6 } }}>{children}</Container>
               <Footer />
               <TabBar />
             </Providers>

@@ -3,3 +3,4 @@
 @media (max-width: 899px) { html { scroll-padding-bottom: 220px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media print { header, footer, nav, .no-print { display: none !important; } }
+body { display: flex; flex-direction: column; min-height: 100dvh; }
