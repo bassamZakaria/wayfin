@@ -35,7 +35,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   const search = q?.success ? q.data : null;
   const { isLoading: planLoading } = useMemberSessionQuery();
   const { data: offer, isLoading, isError, error, refetch } = useStayRatesQuery(search && offerId ? { hotelId: hotel.id, search } : skipToken);
-  const { data: pkg, isError: pkgMissing } = useTravelPackageQuery(packageId ? { id: packageId, locale } : skipToken);
+  const { data: pkg, error: pkgError, refetch: refetchPkg } = useTravelPackageQuery(packageId ? { id: packageId, locale } : skipToken);
   const [prebook, prebookState] = usePrebookMutation();
   const [createBooking, bookingState] = useCreateBookingMutation();
   const [guest, setGuest] = useState("");
@@ -59,7 +59,8 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   if (isError && error && "status" in error && error.status === 404) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
   if (isError) return <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t("common.retry")}</Button>}>{t("common.error")}</Alert>;
   if (!search || (!offerId && !packageId)) return <Alert severity="warning">{t("results.invalid")}</Alert>;
-  if (pkgMissing || (pkg && !fitsPackage(pkg, hotel.id, search))) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
+  if ((pkgError && "status" in pkgError && pkgError.status === 404) || (pkg && !fitsPackage(pkg, hotel.id, search))) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
+  if (pkgError) return <Alert severity="error" action={<Button color="inherit" onClick={() => refetchPkg()}>{t("common.retry")}</Button>}>{t("common.error")}</Alert>;
   if (isLoading || (packageId && !pkg)) return <Loading label={t("common.loading")} height={320} />;
   if (offerId && !rate) return <Alert severity="warning">{t("checkout.notFound")}</Alert>;
 

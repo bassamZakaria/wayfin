@@ -129,13 +129,13 @@ export const HotelDetail = ({ hotel }: { hotel: HotelContent }) => {
                     <Typography variant="caption" color="text.secondary">{t("price.memberPrice")} · {t("price.nights", { nights: offer.nights })}</Typography>
                     {rate.memberTotal !== undefined ? (
                       <Typography sx={{ fontSize: 22, fontWeight: 700, color: "success.dark" }}>{t("price.youSave", { amount: money(rate.publicTotal - rate.memberTotal) })}</Typography>
-                    ) : (
+                    ) : member ? null : (
                       <Typography sx={{ fontWeight: 600, color: "secondary.main" }}>{t("price.reveal")}</Typography>
                     )}
                     <RefundChip refundable={rate.refundable} />
                     {rate.refundable && rate.cancelUntil && <Typography variant="caption" color="text.secondary">{t("price.refundableUntil", { date: fmt(rate.cancelUntil) })}</Typography>}
                   </Stack>
-                  <TicketStub publicTotal={rate.publicTotal} memberTotal={rate.memberTotal} />
+                  <TicketStub publicTotal={rate.publicTotal} memberTotal={rate.memberTotal} member={member} />
                 </Paper>
               )}
               <Typography variant="h3" component="h2" sx={{ pt: 1 }}>{t("hotel.rooms")}</Typography>

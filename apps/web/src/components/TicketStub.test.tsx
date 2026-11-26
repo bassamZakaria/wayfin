@@ -11,6 +11,11 @@ describe("TicketStub", () => {
     expect(screen.getByText("$886")).toBeInTheDocument();
     expect(screen.queryByText("$725")).not.toBeInTheDocument();
   });
+  it("shows members the plain price when the hotel gives no saving", () => {
+    renderWithProviders(<TicketStub publicTotal={88_600} member />);
+    expect(screen.getByText("$886").closest("s")).toBeNull();
+    expect(screen.queryByText("Reveal price")).not.toBeInTheDocument();
+  });
   it("shows the struck public price and the member price to members", () => {
     renderWithProviders(<TicketStub publicTotal={88_600} memberTotal={72_500} />);
     expect(screen.getByText("$725")).toBeInTheDocument();

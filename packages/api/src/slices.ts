@@ -11,7 +11,7 @@ export type SearchState = {
   priceScope?: string;
 };
 
-export const initialFilters: Filters = { sort: "stars-desc", refund: [], stars: [] };
+export const initialFilters: Filters = { sort: "stars-desc", refund: [], stars: [], text: undefined, priceMin: undefined, priceMax: undefined, visaReady: undefined };
 
 const initialSearch: SearchState = { travellers: { adults: 1, children: 0, rooms: 1 }, filters: initialFilters };
 

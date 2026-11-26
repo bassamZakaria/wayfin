@@ -30,10 +30,14 @@ export const backendApi = createApi({
     prebook: b.mutation<PrebookResult, string>({
       query: (offerId) => ({ url: "/api/prebook", method: "POST", body: { offerId } }),
     }),
-    memberSession: b.query<{ plan: Plan }, void>({ query: () => "/api/session", providesTags: [BackendTag.Session] }),
+    memberSession: b.query<{ plan: Plan }, void>({ query: () => "/api/session", providesTags: [BackendTag.Session], keepUnusedDataFor: Infinity }),
     setMemberSession: b.mutation<void, Plan>({
       query: (plan) => ({ url: "/api/session", method: "POST", body: { plan } }),
       invalidatesTags: [BackendTag.Stay, BackendTag.Session],
+      onQueryStarted: async (plan, { dispatch, queryFulfilled }) => {
+        const patch = dispatch(backendApi.util.updateQueryData("memberSession", undefined, (d) => { d.plan = plan; }));
+        await queryFulfilled.catch(() => patch.undo());
+      },
     }),
     destinations: b.query<DestinationView[], Locale>({ query: (locale) => ({ url: "/api/content/destinations", params: { locale } }) }),
     travelPackage: b.query<TravelPackage, { id: string; locale: Locale }>({

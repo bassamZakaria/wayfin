@@ -14,7 +14,7 @@ export const RefundChip = ({ refundable }: { refundable: boolean }) => {
   return <Chip size="small" label={refundable ? t("refundable") : t("nonRefundable")} sx={{ bgcolor: refundable ? colors.successSoft : colors.dangerSoft, color: refundable ? colors.successInk : colors.dangerInk, fontWeight: 500, alignSelf: "flex-start" }} />;
 };
 
-export const StayCard = ({ offer, href }: { offer: StayOffer; href: string }) => {
+export const StayCard = ({ offer, href, member }: { offer: StayOffer; href: string; member: boolean }) => {
   const t = useTranslations();
   const saving = staySaving(offer.best);
   return (
@@ -33,7 +33,7 @@ export const StayCard = ({ offer, href }: { offer: StayOffer; href: string }) =>
             <Typography variant="caption" color="text.secondary"><bdi>{offer.best.roomName}</bdi></Typography>
             <RefundChip refundable={offer.best.refundable} />
           </Stack>
-          <TicketStub publicTotal={offer.best.publicTotal} memberTotal={offer.best.memberTotal} />
+          <TicketStub publicTotal={offer.best.publicTotal} memberTotal={offer.best.memberTotal} member={member} />
         </Stack>
       </CardLink>
     </Box>

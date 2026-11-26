@@ -17,6 +17,7 @@ export const MembershipStatus = () => {
   const [setSession, { isLoading, isError }] = useSetMemberSessionMutation();
   const [done, setDone] = useState<string | null>(null);
   const cancel = async () => {
+    setDone(null);
     const res = await setSession(Plan.enum.free);
     if ("error" in res) return;
     setDone(t("membership.cancelled"));

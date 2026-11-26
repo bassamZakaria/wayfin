@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { applyStayFilters, formatIsoDate, nightsBetween, stayPriceBounds } from "@wayfin/core";
 import { searchActions, useAppDispatch, useAppSelector, useDestinationViewsQuery, usePlan, useSearchStaysQuery } from "@wayfin/api";
-import { StaySearch } from "@wayfin/types";
+import { Plan, StaySearch } from "@wayfin/types";
 import { asLocale } from "@/i18n/routing";
 import { fromSearchParams, toHotelUrl } from "@/lib/searchParams";
 import { SearchWizard } from "../search/SearchWizard";
@@ -98,7 +98,7 @@ export const Results = () => {
             </Stack>
           ) : (
             <Grid container spacing={2}>
-              {shown.map((o) => <Grid key={o.hotel.id} size={{ xs: 12, md: 6 }}><StayCard offer={o} href={toHotelUrl(o.hotel.id, q)} /></Grid>)}
+              {shown.map((o) => <Grid key={o.hotel.id} size={{ xs: 12, md: 6 }}><StayCard offer={o} href={toHotelUrl(o.hotel.id, q)} member={plan !== Plan.enum.free} /></Grid>)}
             </Grid>
           )}
         </>
