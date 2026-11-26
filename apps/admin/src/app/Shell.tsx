@@ -35,14 +35,16 @@ export const Shell = ({ children }: { children: ReactNode }) => {
   return (
     <Provider store={store.current}>
       <div className="flex min-h-dvh">
-        <aside className="w-56 shrink-0 border-r border-line bg-surface p-4">
+        <aside className="sticky top-0 flex h-dvh w-56 shrink-0 flex-col border-r border-line bg-surface p-4">
           <p className="mb-6 font-bold text-brand-dark">Wayfin admin</p>
           <nav aria-label="Admin"><ul className="space-y-1">{NAV.map(([href, label]) => {
             const active = href === "/" ? path === "/" : path.startsWith(href);
             return <li key={href}><Link href={href} aria-current={active ? "page" : undefined} className={`block rounded-lg px-3 py-2 text-sm ${active ? "bg-brand-soft font-semibold text-brand-dark" : "hover:bg-canvas"}`}>{label}</Link></li>;
           })}</ul></nav>
-          <button onClick={() => client.signOut()} className="mt-8 text-sm text-ink-muted underline">Sign out</button>
-          <p className="mt-2 text-xs text-ink-muted">Backend: {backendMode}</p>
+          <div className="mt-auto pt-8">
+            <button onClick={() => client.signOut()} className="text-sm text-ink-muted underline">Sign out</button>
+            <p className="mt-2 text-xs text-ink-muted">Backend: {backendMode}</p>
+          </div>
         </aside>
         <main className="flex-1 p-8">{children}</main>
       </div>
