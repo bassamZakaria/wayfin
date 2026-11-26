@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { MEMBER_SESSION_KEY, usePlan, useSetMemberSessionMutation } from "@wayfin/api";
 import { Plan } from "@wayfin/types";
-import { PlanPicker } from "./Paywall";
+import { PlanPicker, useResetOnUnmount } from "./Paywall";
 import { ButtonLink } from "./links";
 import { useAuth } from "./Providers";
 
@@ -14,7 +14,8 @@ export const MembershipStatus = () => {
   const plan = usePlan();
   const { user, ready } = useAuth();
   const signedIn = !!user && !user.isAnonymous;
-  const [setSession, { isLoading, isError }] = useSetMemberSessionMutation({ fixedCacheKey: MEMBER_SESSION_KEY });
+  const [setSession, { isLoading, isError, reset }] = useSetMemberSessionMutation({ fixedCacheKey: MEMBER_SESSION_KEY });
+  useResetOnUnmount(reset);
   const [done, setDone] = useState<string | null>(null);
   const cancel = async () => {
     setDone(null);

@@ -3,7 +3,7 @@
 import { Alert, Box, Button, Chip, Dialog, DialogContent, FormControlLabel, IconButton, Radio, RadioGroup, Stack, Typography } from "@mui/material";
 import { Close } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { annualSavingCents } from "@wayfin/core";
 import { MEMBER_SESSION_KEY, usePlansQuery, useSetMemberSessionMutation } from "@wayfin/api";
 import { Plan } from "@wayfin/types";
@@ -14,6 +14,12 @@ import { Loading } from "./Loading";
 import { useMoney } from "./Money";
 
 const MONTHS_IN_YEAR = 12;
+
+export const useResetOnUnmount = (reset: () => void) => {
+  const latest = useRef(reset);
+  latest.current = reset;
+  useEffect(() => () => latest.current(), []);
+};
 
 export const PlanPicker = ({ onSubscribed }: { onSubscribed?: () => void }) => {
   const t = useTranslations("paywall");
@@ -63,15 +69,18 @@ export const PlanPicker = ({ onSubscribed }: { onSubscribed?: () => void }) => {
 export const Paywall = ({ open, onClose, savingCents }: { open: boolean; onClose: () => void; savingCents?: number }) => {
   const t = useTranslations("paywall");
   const money = useMoney();
+  const [, { reset }] = useSetMemberSessionMutation({ fixedCacheKey: MEMBER_SESSION_KEY });
+  useResetOnUnmount(reset);
+  const close = () => { reset(); onClose(); };
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs" aria-labelledby="paywall-title">
+    <Dialog open={open} onClose={close} fullWidth maxWidth="xs" aria-labelledby="paywall-title">
       <DialogContent>
         <Stack spacing={2} sx={{ alignItems: "center", textAlign: "center" }}>
-          <IconButton onClick={onClose} aria-label={t("close")} sx={{ alignSelf: "flex-end" }}><Close /></IconButton>
+          <IconButton onClick={close} aria-label={t("close")} sx={{ alignSelf: "flex-end" }}><Close /></IconButton>
           <Finn size={72} />
           <Typography id="paywall-title" variant="h2">{t("title")}</Typography>
           {savingCents ? <Typography color="text.secondary">{t("save", { amount: money(savingCents) })}</Typography> : null}
-          <Box sx={{ width: "100%", textAlign: "start" }}><PlanPicker onSubscribed={onClose} /></Box>
+          <Box sx={{ width: "100%", textAlign: "start" }}><PlanPicker onSubscribed={close} /></Box>
         </Stack>
       </DialogContent>
     </Dialog>

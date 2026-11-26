@@ -23,11 +23,10 @@ const STATUS_KEYS = {
   [BookingStatus.enum.confirmed]: "statusConfirmed", [BookingStatus.enum.cancelled]: "statusCancelled", [BookingStatus.enum.refunded]: "statusRefunded",
 } as const satisfies Record<BookingStatus, string>;
 
-export const statusKey = (s: BookingStatus) => STATUS_KEYS[s];
 
 export const BookingStatusChip = ({ status, size }: { status: BookingStatus; size?: ChipProps["size"] }) => {
   const t = useTranslations("trip");
-  return <Chip size={size} label={t(statusKey(status))} color={status === BookingStatus.enum.confirmed ? "success" : "default"} />;
+  return <Chip size={size} label={t(STATUS_KEYS[status])} color={status === BookingStatus.enum.confirmed ? "success" : "default"} />;
 };
 
 export const TripsList = ({ today = localToday() }: { today?: string }) => {

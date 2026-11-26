@@ -7,6 +7,7 @@ import { backendApi, createMockDataSource, makeStore } from "@wayfin/api";
 import { Plan, type PlanView } from "@wayfin/types";
 import { renderWithProviders } from "@/testing/render";
 import { MembershipStatus } from "./MembershipStatus";
+import { PlanPicker } from "./Paywall";
 
 const user = { uid: "u1", email: "a@b.c", displayName: "Sara", isAnonymous: false, isAdmin: false };
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
@@ -39,5 +40,16 @@ describe("MembershipStatus", () => {
     fail();
     expect(await screen.findByText("Something went wrong.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Subscribe now" })).toBeEnabled();
+  });
+  it("clears a failed membership change when leaving the page", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (req: Request) => (req.method === "POST" ? new Response("{}", { status: 500 }) : json(req.url.includes("/api/content/plans") ? plans : { plan: Plan.enum.annual }))));
+    const store = await storeOn(Plan.enum.annual);
+    const page = renderWithProviders(<MembershipStatus />, { store, user });
+    await userEvent.click(screen.getByRole("button", { name: "Cancel membership" }));
+    expect(await screen.findByText("Something went wrong.")).toBeInTheDocument();
+    page.unmount();
+    renderWithProviders(<PlanPicker />, { store, user });
+    expect(await screen.findByRole("button", { name: "Subscribe now" })).toBeInTheDocument();
+    expect(screen.queryByText("Something went wrong.")).not.toBeInTheDocument();
   });
 });

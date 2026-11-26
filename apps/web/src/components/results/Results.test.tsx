@@ -17,7 +17,7 @@ const offer: StayOffer = { hotel, nights: 4, best: rate, rates: [rate] };
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
 
 describe("Results", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { vi.unstubAllGlobals(); currentParams = params; });
 
   it("offers a retry when hotels fail to load, and the retry fetches again", async () => {
     const stays = vi.fn(async () => new Response(JSON.stringify({ message: "down" }), { status: 502 }));
