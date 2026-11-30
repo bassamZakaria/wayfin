@@ -21,7 +21,8 @@ export default function Bookings() {
 
   const onChange = async (b: Booking, value: string) => {
     const status = BookingStatus.safeParse(value);
-    if (pending || !status.success) return;
+    if (!status.success) return;
+    if (pending) return setFailure(`${b.voucherCode}: another booking is still saving, try again in a moment.`);
     setPending({ id: b.id, status: status.data });
     setFailure(undefined);
     try {

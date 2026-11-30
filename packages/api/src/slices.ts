@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { Filters, Plan, QuizAnswers, SearchQuery, Travellers } from "@wayfin/types";
+import type { Filters, QuizAnswers, SearchQuery, Travellers } from "@wayfin/types";
 
 export type SearchState = {
   destinationId?: string;
@@ -39,15 +39,12 @@ export const selectSearchQuery = (s: { search: SearchState }): SearchQuery | nul
   return destinationId && checkIn && checkOut ? { destinationId, checkIn, checkOut, travellers } : null;
 };
 
-export type SessionState = { uid?: string; displayName?: string; plan: Plan; quiz: QuizAnswers; onboarded: boolean };
+export type SessionState = { quiz: QuizAnswers; onboarded: boolean };
 
 export const sessionSlice = createSlice({
   name: "session",
-  initialState: { plan: "free", quiz: {}, onboarded: false } as SessionState,
+  initialState: { quiz: {}, onboarded: false } as SessionState,
   reducers: {
-    signedIn: (s, a: PayloadAction<{ uid: string; displayName?: string }>) => { s.uid = a.payload.uid; s.displayName = a.payload.displayName; },
-    signedOut: (s) => { s.uid = undefined; s.displayName = undefined; s.plan = "free"; },
-    setPlan: (s, a: PayloadAction<Plan>) => { s.plan = a.payload; },
     answerQuiz: (s, a: PayloadAction<Partial<QuizAnswers>>) => { s.quiz = { ...s.quiz, ...a.payload }; },
     finishOnboarding: (s) => { s.onboarded = true; },
   },

@@ -3,8 +3,8 @@
 import { Alert, Avatar, Box, Button, Divider, List, ListItemButton, ListItemText, ListSubheader, Paper, Stack, Typography } from "@mui/material";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Locale, PageSlug, Plan } from "@wayfin/types";
-import { usePlan, useSetMemberSessionMutation } from "@wayfin/api";
+import { Locale, PageSlug } from "@wayfin/types";
+import { usePlan } from "@wayfin/api";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ButtonLink } from "../links";
 import { useAuth } from "../Providers";
@@ -18,14 +18,19 @@ export const Profile = () => {
   const { user, client, ready } = useAuth();
   const router = useRouter();
   const plan = usePlan();
-  const [setSession, { isLoading: signingOut }] = useSetMemberSessionMutation();
+  const [signingOut, setSigningOut] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
   const signOut = async () => {
     setSignOutFailed(false);
-    const res = await setSession(Plan.enum.free);
-    if ("error" in res) return setSignOutFailed(true);
-    await client.signOut();
-    router.push("/");
+    setSigningOut(true);
+    try {
+      await client.signOut();
+      router.push("/");
+    } catch {
+      setSignOutFailed(true);
+    } finally {
+      setSigningOut(false);
+    }
   };
   const other = useLocale() === Locale.Ar ? Locale.En : Locale.Ar;
   const name = user?.displayName ?? user?.email ?? t("profile.guest");

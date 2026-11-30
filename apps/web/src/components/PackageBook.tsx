@@ -3,13 +3,11 @@
 import { Button, Stack, TextField } from "@mui/material";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { addDays } from "@wayfin/core";
+import { addDays, PACKAGE_TRAVELLERS } from "@wayfin/core";
 import type { TravelPackage } from "@wayfin/types";
 import { useRouter } from "@/i18n/navigation";
 import { toBookUrl } from "@/lib/searchParams";
 import { localToday } from "@/lib/today";
-
-const ADULTS = 2;
 
 export const PackageBook = ({ p }: { p: TravelPackage }) => {
   const t = useTranslations();
@@ -24,7 +22,7 @@ export const PackageBook = ({ p }: { p: TravelPackage }) => {
   }, [p.validFrom]);
   const valid = checkIn >= first && checkIn <= p.validTo;
   const book = () => router.push(toBookUrl(p.hotelId, {
-    destinationId: p.destinationId, checkIn, checkOut: addDays(checkIn, p.nights), travellers: { adults: ADULTS, children: 0, rooms: 1 },
+    destinationId: p.destinationId, checkIn, checkOut: addDays(checkIn, p.nights), travellers: PACKAGE_TRAVELLERS,
   }, { package: p.id }));
   return (
     <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>

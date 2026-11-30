@@ -2,10 +2,10 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { makeStore, sessionActions, useAppDispatch, useMyProfileQuery, useSignInMutation, useSignOutMutation, type AppStore } from "@wayfin/api";
+import { makeStore, useMyProfileQuery, useSignInMutation, useSignOutMutation, type AppStore } from "@wayfin/api";
 import type { AuthClient, AuthUser } from "@wayfin/auth";
 import type { UserProfile } from "@wayfin/types";
-import { BackendMode, backendMode, getDataSource, getFirebaseAuthClient } from "@/lib/backend";
+import { BackendMode, backendMode, getFirebaseAuthClient } from "@/lib/backend";
 
 export type AuthActions = Omit<AuthClient, "onChange">;
 type AuthCtx = { user: AuthUser | null; client: AuthActions; ready: boolean };
@@ -46,7 +46,6 @@ const ApiAuth = ({ children }: { children: ReactNode }) => {
 
 // shortcut: Firebase sign-in does not open an API session, so bookings and profile need a verified-token sign-in endpoint before Firebase mode works end to end
 const FirebaseAuth = ({ children }: { children: ReactNode }) => {
-  const dispatch = useAppDispatch();
   const client = getFirebaseAuthClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [ready, setReady] = useState(false);
@@ -56,10 +55,8 @@ const FirebaseAuth = ({ children }: { children: ReactNode }) => {
       client.onChange((u) => {
         setUser(u);
         setReady(true);
-        if (u) dispatch(sessionActions.signedIn({ uid: u.uid, displayName: u.displayName }));
-        else dispatch(sessionActions.signedOut());
       }),
-    [client, dispatch],
+    [client],
   );
 
   return <AuthContext.Provider value={{ user, client, ready }}>{children}</AuthContext.Provider>;
@@ -67,7 +64,7 @@ const FirebaseAuth = ({ children }: { children: ReactNode }) => {
 
 export const Providers = ({ children }: { children: ReactNode }) => {
   const storeRef = useRef<AppStore | null>(null);
-  storeRef.current ??= makeStore(getDataSource());
+  storeRef.current ??= makeStore();
   return (
     <Provider store={storeRef.current}>
       {backendMode === BackendMode.Firebase ? <FirebaseAuth>{children}</FirebaseAuth> : <ApiAuth>{children}</ApiAuth>}

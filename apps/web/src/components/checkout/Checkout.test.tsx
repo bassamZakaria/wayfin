@@ -3,7 +3,7 @@ import "@/testing/nav";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { backendApi, createMockDataSource, makeStore } from "@wayfin/api";
+import { backendApi, makeStore } from "@wayfin/api";
 import { CurrencyCode, Plan, type HotelContent, type StayOffer } from "@wayfin/types";
 import { renderWithProviders } from "@/testing/render";
 import { push } from "@/testing/nav";
@@ -19,7 +19,7 @@ const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 
 const user = { uid: "u1", email: "a@b.c", displayName: "Sara Ali", isAnonymous: false, isAdmin: false };
 
 const member = async () => {
-  const store = makeStore(createMockDataSource(), { apiBaseUrl: "http://localhost" });
+  const store = makeStore({ apiBaseUrl: "http://localhost" });
   await store.dispatch(backendApi.util.upsertQueryData("memberSession", undefined, { plan: Plan.enum.annual }));
   return store;
 };

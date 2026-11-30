@@ -3,7 +3,7 @@ import "@/testing/nav";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { backendApi, createMockDataSource, makeStore } from "@wayfin/api";
+import { backendApi, makeStore } from "@wayfin/api";
 import { Plan, type PlanView } from "@wayfin/types";
 import { renderWithProviders } from "@/testing/render";
 import { MembershipStatus } from "./MembershipStatus";
@@ -14,7 +14,7 @@ const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 
 const plans: PlanView[] = [{ id: Plan.enum.annual, priceCents: 9900, perks: ["Member prices"] }, { id: Plan.enum.monthly, priceCents: 1200, perks: ["Member prices"] }];
 
 const storeOn = async (plan: Plan) => {
-  const store = makeStore(createMockDataSource(), { apiBaseUrl: "http://localhost" });
+  const store = makeStore({ apiBaseUrl: "http://localhost" });
   await store.dispatch(backendApi.util.upsertQueryData("memberSession", undefined, { plan }));
   return store;
 };

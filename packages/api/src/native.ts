@@ -1,4 +1,4 @@
-// Entry for React Native: the main barrel pulls in the Firestore data source, which must not ship in the app bundle.
+// Entry for React Native: keeps the web store and the admin API out of the app bundle.
 export * from "./backendApi";
 export * from "./slices";
 export * from "./nativeSession";

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 const L = {
-  en: { search: "Find a hotel or destination", dest: "Destination", city: "Istanbul", next: "Next", go: "Search", reveal: "Reveal price", signIn: "Sign in to book", agree: "I agree", google: "Continue with Google", book: "Book now", subscribe: "Subscribe now", confirm: "Confirm booking", confirmed: "Booking confirmed", signOut: "Sign out", tripsSignIn: "Sign in to see your trips" },
-  ar: { search: "ابحث عن مدينة أو فندق", dest: "الوجهة", city: "إسطنبول", next: "التالي", go: "ابحث", reveal: "اكشف السعر", signIn: "سجّل دخول عشان تحجز", agree: "موافق", google: "كمّل بحساب Google", book: "احجز دلوقتي", subscribe: "اشترك دلوقتي", confirm: "أكّد الحجز", confirmed: "الحجز اتأكد", signOut: "تسجيل خروج", tripsSignIn: "سجّل دخول عشان تشوف رحلاتك" },
+  en: { search: "Find a hotel or destination", dest: "Destination", city: "Istanbul", next: "Next", go: "Search", reveal: "Reveal price", signIn: "Sign in to book", agree: "I agree", email: "Continue with email", emailLabel: "Email", submit: "Continue", book: "Book now", subscribe: "Subscribe now", confirm: "Confirm booking", confirmed: "Booking confirmed", signOut: "Sign out", tripsSignIn: "Sign in to see your trips" },
+  ar: { search: "ابحث عن مدينة أو فندق", dest: "الوجهة", city: "إسطنبول", next: "التالي", go: "ابحث", reveal: "اكشف السعر", signIn: "سجّل دخول عشان تحجز", agree: "موافق", email: "كمّل بالإيميل", emailLabel: "الإيميل", submit: "كمّل", book: "احجز دلوقتي", subscribe: "اشترك دلوقتي", confirm: "أكّد الحجز", confirmed: "الحجز اتأكد", signOut: "تسجيل خروج", tripsSignIn: "سجّل دخول عشان تشوف رحلاتك" },
 } as const;
 
 test("guest searches, signs in, subscribes and books", async ({ page }, info) => {
@@ -25,7 +25,9 @@ test("guest searches, signs in, subscribes and books", async ({ page }, info) =>
 
   await page.getByRole("link", { name: s.signIn }).click();
   await page.getByRole("checkbox", { name: new RegExp(s.agree) }).check();
-  await page.getByRole("button", { name: s.google }).click();
+  await page.getByRole("button", { name: s.email }).click();
+  await page.getByRole("textbox", { name: s.emailLabel }).fill(`e2e-${info.project.name}-${Date.now()}@example.com`);
+  await page.getByRole("button", { name: s.submit, exact: true }).click();
 
   await page.getByRole("button", { name: s.book }).click();
   await page.getByRole("button", { name: s.subscribe }).click();

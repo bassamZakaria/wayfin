@@ -28,7 +28,7 @@ apps/
 packages/
   types/    zod schemas + TS types (Hotel, Room, Booking, Filters…)
   core/     pure logic: pricing, savings, search/filter/sort, quiz persona, money/date format (Vitest)
-  api/      RTK Query API + slices + store; DataSource seam (mock | Firestore)
+  api/      RTK Query clients for the Nest API (web, native, admin) + slices + store
   auth/     AuthClient interface; Firebase adapter + mock adapter (Auth0 = one more adapter)
   ui/       design tokens + mascot shapes, shared by web (theme.css) and mobile (StyleSheet)
   seed/     fictional destinations, hotels, deals, pages (AR + EN)
@@ -81,17 +81,29 @@ the lowest-common-denominator UI. React Native Web is the option if a screen eve
 
 ## Deploy (free)
 
-**Web and admin: Vercel (Hobby).** Import the repo twice, once per app:
-- Root directory `apps/web` (or `apps/admin`), framework Next.js. Vercel detects pnpm + Turborepo.
-- Env vars (optional): `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_SUPPORT_WHATSAPP`. Admin needs `API_ORIGIN` and a server-only `ADMIN_API_KEY` matching the API's.
+**API (`apps/api`): any Node 22 host** (Render, Railway, Fly.io). Deploy it first; web needs it to build.
+- Build: `pnpm install --frozen-lockfile`. Start: `pnpm --filter @wayfin/api-server start` (runs `tsx`, listens on `PORT`, default 4100).
+- Env vars: `NODE_ENV=production` (marks the session cookie `Secure`) and `ADMIN_API_KEY` (a long random string; without it
+  production refuses every `/api/admin/*` call).
+- Data lives in API memory: members, sessions and bookings reset on every restart or redeploy, and the API must run as
+  a single instance. Fine for a demo; move the repositories in `apps/api/src/data-service` to a real database first.
 
-**Backend: Firebase (Spark, free).**
-1. Create a project, enable Auth (Email/Password, Google, Anonymous) and Firestore.
-2. Copy web config into `apps/*/.env.local` (see `.env.example`).
-3. `firebase deploy --only firestore:rules`
-4. Make yourself admin: set custom claim `admin: true` (Firebase Admin SDK or a one-off Cloud Function).
+**Web: Vercel (Hobby).** Import the repo with root directory `apps/web`, framework Next.js (Vercel detects pnpm + Turborepo).
+- `API_ORIGIN` (required): the deployed API's https origin. It must be reachable **at build time**: `next build`
+  prerenders listings and content pages from it, and at run time web proxies `/api/*` to it.
+- Optional: `NEXT_PUBLIC_SUPPORT_WHATSAPP`, `NEXT_PUBLIC_SITE_URL`, `WAYFIN_NOINDEX=0` for a real launch, `NEXT_PUBLIC_FIREBASE_*` (below).
+
+**Admin: local only.** Run `pnpm dev:admin` against your API. Do not deploy it yet: admin sign-in is a mock, so
+anyone who can reach the admin app can use the admin API through its proxy. It needs real admin accounts first.
+
+**Firebase (optional, Spark free): sign-in only.** All data (hotels, bookings, members, sessions) is served by the API;
+Firestore is not used. Setting `NEXT_PUBLIC_FIREBASE_*` switches web sign-in to Firebase Auth (Email/Password, Google,
+Anonymous), but Firebase sign-in does not open an API session yet, so bookings and profile do not work end to end in
+that mode. Leave the keys empty for the demo.
 
 **Mobile: Expo.** `npx expo start` + Expo Go for demos; `eas build --profile preview` for installable builds (free tier).
+Standalone and EAS builds have no Metro host to find the API on, so set `EXPO_PUBLIC_API_ORIGIN` to the deployed https
+API (in `apps/mobile/.env` or the EAS environment) before building.
 
 ## CI
 

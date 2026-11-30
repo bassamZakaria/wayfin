@@ -2,9 +2,10 @@ import type { ContentPage, DestinationView, HotelContent, Locale, PageSlug, Prom
 
 export const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:4100";
 const NOT_FOUND = 404;
+const TIMEOUT_MS = 10_000;
 
 const fetchJson = async <T>(path: string, locale: Locale): Promise<T | null> => {
-  const res = await fetch(`${API_ORIGIN}/api${path}?locale=${locale}`);
+  const res = await fetch(`${API_ORIGIN}/api${path}?locale=${locale}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (res.status === NOT_FOUND) return null;
   if (!res.ok) throw new Error(`API GET ${path} answered ${res.status}`);
   return (await res.json()) as T;

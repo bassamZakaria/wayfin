@@ -1,5 +1,4 @@
 import { getApps, initializeApp } from "firebase/app";
-import { createFirestoreDataSource } from "@wayfin/api";
 import { createFirebaseAuthClient } from "@wayfin/auth";
 
 const config = {
@@ -10,5 +9,4 @@ const config = {
 };
 
 const app = () => getApps()[0] ?? initializeApp(config);
-export const firebaseDataSource = () => createFirestoreDataSource(app());
 export const firebaseAuthClient = () => createFirebaseAuthClient(app());
