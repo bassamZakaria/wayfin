@@ -57,6 +57,16 @@ describe("locale money", () => {
     expect(text).not.toMatch(/US/);
     expect(text).not.toMatch(/[٠-٩]/);
   });
+  it("works without formatToParts, as on Hermes", () => {
+    const original = Intl.NumberFormat.prototype.formatToParts;
+    Reflect.deleteProperty(Intl.NumberFormat.prototype, "formatToParts");
+    try {
+      expect(formatMoney(161_000)).toBe("$1,610");
+      expect(formatMoney(161_000, "EGP")).toBe("E£ 78,085");
+    } finally {
+      Intl.NumberFormat.prototype.formatToParts = original;
+    }
+  });
   it("maps English to en-US", () => {
     expect(localeTag(Locale.En)).toBe("en-US");
   });
