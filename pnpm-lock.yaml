@@ -33,18 +33,12 @@ importers:
       '@wayfin/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@wayfin/seed':
-        specifier: workspace:*
-        version: link:../../packages/seed
       '@wayfin/types':
         specifier: workspace:*
         version: link:../../packages/types
       '@wayfin/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      firebase:
-        specifier: ^13.4.0
-        version: 13.4.0(@types/react@19.3.2)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.20.7)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       next:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.20.7)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -73,6 +67,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(jsdom@26.1.0)(vite@8.3.8(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15))
 
   apps/api:
     dependencies:

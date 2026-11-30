@@ -7,8 +7,8 @@ Read README.md, docs/FINDINGS.md (decisions still open!), docs/SPEC.md and docs/
 - Strict TypeScript. No `any`, no non-null `!` except on seed lookups that tests cover.
 - Business logic goes in `packages/core` with a Vitest test. Apps stay thin.
 - All data access goes through RTK Query (`packages/api`). Web clients use `backendApi`: add an endpoint there plus a
-  controller/service under `apps/api/src/apps/client/<domain>` (admin: `apps/admin/<domain>`), data access only in
-  `apps/api/src/data-service/repositories`. `wayfinApi`/`DataSource` remain only for mobile and admin until they move.
+  controller/service under `apps/api/src/apps/client/<domain>` (admin: `apps/admin/<domain>` + `adminApi`), data access only in
+  `apps/api/src/data-service/repositories`. Web, mobile (via `@wayfin/api/native`) and admin all go through the Nest API.
 - The API (`apps/api`, NestJS, port 4100) must be running for `next build` and `next dev`: web proxies `/api/*` to it
   (`API_ORIGIN`) and Server Components fetch content from it.
 - The membership plan comes from `GET /api/session`; read it with `usePlan()`, never copy it into Redux. Never trust a
