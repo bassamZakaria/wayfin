@@ -1,6 +1,6 @@
 import { Grid, Typography } from "@mui/material";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getContent } from "@wayfin/backend";
+import { serverApi } from "@/lib/serverApi";
 import { PackageCard } from "@/components/PackageCard";
 import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
@@ -16,7 +16,7 @@ export default async function PackagesPage({ params }: Props) {
   const locale = asLocale((await params).locale);
   setRequestLocale(locale);
   const t = await getTranslations("packages");
-  const list = await getContent().getPackages(locale);
+  const list = await serverApi.getPackages(locale);
   return (
     <>
       <Typography variant="h1" sx={{ fontSize: 32 }}>{t("title")}</Typography>

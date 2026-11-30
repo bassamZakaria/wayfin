@@ -5,7 +5,7 @@ import { Print } from "@mui/icons-material";
 import { useLocale, useTranslations } from "next-intl";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { formatIsoDate, nightsBetween } from "@wayfin/core";
-import { useBookingsQuery } from "@wayfin/api";
+import { useBookingQuery } from "@wayfin/api";
 import { asLocale } from "@/i18n/routing";
 import { ErrorRetry } from "../ErrorRetry";
 import { Finn, FinnSays } from "../Finn";
@@ -21,8 +21,7 @@ export const Voucher = ({ id }: { id: string }) => {
   const money = useMoney();
   const locale = asLocale(useLocale());
   const { user, ready } = useAuth();
-  const { data, isLoading, isError, refetch } = useBookingsQuery(user ? user.uid : skipToken);
-  const booking = data?.find((b) => b.id === id);
+  const { data: booking, isLoading, isError, error, refetch } = useBookingQuery(user ? id : skipToken);
   const fmt = (iso: string) => formatIsoDate(iso, locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   if (ready && !user) {
@@ -34,9 +33,9 @@ export const Voucher = ({ id }: { id: string }) => {
       </Stack>
     );
   }
+  if (isError && error && "status" in error && error.status === 404) return <Alert severity="warning">{t("common.notFound")}</Alert>;
   if (isError) return <ErrorRetry onRetry={refetch} />;
-  if (!ready || isLoading) return <Loading label={t("common.loading")} height={320} />;
-  if (!booking) return <Alert severity="warning">{t("common.notFound")}</Alert>;
+  if (!ready || isLoading || !booking) return <Loading label={t("common.loading")} height={320} />;
 
   const rows = [
     [t("trip.bookingNumber"), booking.voucherCode],

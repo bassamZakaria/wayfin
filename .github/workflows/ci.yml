@@ -15,6 +15,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Start the API (the web build prerenders pages from it)
+        run: |
+          pnpm --filter @wayfin/api-server start &
+          timeout 60 bash -c 'until curl -sf http://localhost:4100/api/session > /dev/null; do sleep 1; done'
       - run: pnpm build
         env: { NEXT_TELEMETRY_DISABLED: "1" }
   e2e:

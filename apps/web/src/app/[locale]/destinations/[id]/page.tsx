@@ -2,7 +2,7 @@ import { Box, Grid, Rating, Stack, Typography } from "@mui/material";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getContent } from "@wayfin/backend";
+import { serverApi } from "@/lib/serverApi";
 import { scrim } from "@/components/DestinationCard";
 import { CardLink } from "@/components/links";
 import { SearchLauncher } from "@/components/search/SearchLauncher";
@@ -12,13 +12,13 @@ type Props = { params: Promise<{ locale: string; id: string }> };
 export const revalidate = 86400;
 
 export const generateStaticParams = async () => {
-  const list = await getContent().getDestinations(routing.defaultLocale);
+  const list = await serverApi.getDestinations(routing.defaultLocale);
   return routing.locales.flatMap((locale) => list.map((d) => ({ locale, id: d.id })));
 };
 
 export const generateMetadata = async ({ params }: Props) => {
   const { locale, id } = await params;
-  const d = await getContent().getDestination(id, asLocale(locale));
+  const d = await serverApi.getDestination(id, asLocale(locale));
   const t = await getTranslations({ locale: asLocale(locale), namespace: "destinations" });
   if (!d) return {};
   return {
@@ -32,7 +32,7 @@ export default async function DestinationPage({ params }: Props) {
   const locale = asLocale(raw);
   setRequestLocale(locale);
   const t = await getTranslations();
-  const d = await getContent().getDestination(id, locale);
+  const d = await serverApi.getDestination(id, locale);
   if (!d) notFound();
   return (
     <Stack spacing={3}>

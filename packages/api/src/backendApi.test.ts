@@ -20,6 +20,24 @@ describe("backendApi", () => {
     expect(await req.json()).toEqual(q);
   });
 
+  it("reads a signed-out profile as null and drops it again after sign-out", async () => {
+    const profile = { uid: "u1", fullName: "Sara", currency: "USD", plan: "free", quiz: {}, isAdmin: false };
+    let signedIn = false;
+    vi.stubGlobal("fetch", vi.fn(async (req: Request) => {
+      if (req.url.endsWith("/sign-in")) { signedIn = true; return ok(profile); }
+      if (req.url.endsWith("/sign-out")) { signedIn = false; return new Response(null, { status: 204 }); }
+      return signedIn ? ok(profile) : new Response(JSON.stringify({ message: "Sign in first" }), { status: 401 });
+    }));
+    const store = makeStore(createMockDataSource(), { apiBaseUrl: "http://localhost" });
+    const read = () => backendApi.endpoints.profile.select()(store.getState()).data;
+    store.dispatch(backendApi.endpoints.profile.initiate());
+    await vi.waitFor(() => expect(read()).toBeNull());
+    await store.dispatch(backendApi.endpoints.signIn.initiate({ email: "sara@example.com" }));
+    expect(read()).toMatchObject({ uid: "u1" });
+    await store.dispatch(backendApi.endpoints.signOut.initiate());
+    expect(read()).toBeUndefined();
+  });
+
   it("surfaces the backend's error message", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ message: "no availability", code: "2001" }), { status: 502 })));
     const store = makeStore(createMockDataSource(), { apiBaseUrl: "http://localhost" });

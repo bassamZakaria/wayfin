@@ -2,7 +2,7 @@ import { Box, Chip, Grid, Paper, Stack, Typography } from "@mui/material";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getContent, getSupplier } from "@wayfin/backend";
+import { serverApi } from "@/lib/serverApi";
 import { formatIsoDate, formatMoney, localeTag } from "@wayfin/core";
 import { PackageBook } from "@/components/PackageBook";
 import { TextLink } from "@/components/links";
@@ -13,13 +13,13 @@ type Props = { params: Promise<{ locale: string; id: string }> };
 export const revalidate = 3600;
 
 export const generateStaticParams = async () => {
-  const list = await getContent().getPackages(routing.defaultLocale);
+  const list = await serverApi.getPackages(routing.defaultLocale);
   return routing.locales.flatMap((locale) => list.map((p) => ({ locale, id: p.id })));
 };
 
 export const generateMetadata = async ({ params }: Props) => {
   const { locale, id } = await params;
-  const p = await getContent().getPackage(id, asLocale(locale));
+  const p = await serverApi.getPackage(id, asLocale(locale));
   return p ? { title: p.title, description: p.summary, openGraph: { images: [p.imageUrl] }, alternates: { languages: localeAlternates(`/packages/${id}`) } } : {};
 };
 
@@ -28,9 +28,9 @@ export default async function PackagePage({ params }: Props) {
   const locale = asLocale(raw);
   setRequestLocale(locale);
   const t = await getTranslations();
-  const p = await getContent().getPackage(id, locale);
+  const p = await serverApi.getPackage(id, locale);
   if (!p) notFound();
-  const hotel = await getSupplier().getHotel(p.hotelId, locale);
+  const hotel = await serverApi.getHotel(p.hotelId, locale);
   const date = (iso: string) => formatIsoDate(iso, locale, { day: "numeric", month: "long", year: "numeric" });
   return (
     <Grid container spacing={4}>

@@ -6,10 +6,13 @@ Read README.md, docs/FINDINGS.md (decisions still open!), docs/SPEC.md and docs/
 - pnpm only. Node 22. Run `pnpm typecheck && pnpm test` before every commit; `pnpm build` before a PR.
 - Strict TypeScript. No `any`, no non-null `!` except on seed lookups that tests cover.
 - Business logic goes in `packages/core` with a Vitest test. Apps stay thin.
-- All data access goes through RTK Query (`packages/api`). Hotel search, prices and CMS content go through `backendApi`
-  (an endpoint plus a route under `apps/web/src/app/api`). User data (bookings, profile) goes through `wayfinApi`: add a
-  `DataSource` method and implement it in both `mockDataSource.ts` and `firestoreDataSource.ts`.
-- The membership plan comes from `GET /api/session`; read it with `usePlan()`, never copy it into Redux.
+- All data access goes through RTK Query (`packages/api`). Web clients use `backendApi`: add an endpoint there plus a
+  controller/service under `apps/api/src/apps/client/<domain>` (admin: `apps/admin/<domain>`), data access only in
+  `apps/api/src/data-service/repositories`. `wayfinApi`/`DataSource` remain only for mobile and admin until they move.
+- The API (`apps/api`, NestJS, port 4100) must be running for `next build` and `next dev`: web proxies `/api/*` to it
+  (`API_ORIGIN`) and Server Components fetch content from it.
+- The membership plan comes from `GET /api/session`; read it with `usePlan()`, never copy it into Redux. Never trust a
+  client-sent price, plan or user id on the server.
 - Validate anything that crosses a boundary with the zod schemas in `packages/types`.
 - Colors and spacing only from `packages/ui` tokens. If you change `tokens.ts`, update `theme.css` (a test checks).
 - Web: Server Components for SEO pages; `"use client"` only where needed; WCAG 2.2 AA (labels, focus, contrast,

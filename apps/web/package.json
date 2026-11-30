@@ -23,7 +23,6 @@
     "@vercel/speed-insights": "^2.1.0",
     "@wayfin/api": "workspace:*",
     "@wayfin/auth": "workspace:*",
-    "@wayfin/backend": "workspace:*",
     "@wayfin/core": "workspace:*",
     "@wayfin/i18n": "workspace:*",
     "@wayfin/seed": "workspace:*",

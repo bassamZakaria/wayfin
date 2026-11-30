@@ -2,7 +2,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Stack, Typography } from
 import { ExpandMore } from "@mui/icons-material";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { getContent } from "@wayfin/backend";
+import { serverApi } from "@/lib/serverApi";
 import { PageSlug } from "@wayfin/types";
 import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
@@ -16,7 +16,7 @@ export const generateStaticParams = () => routing.locales.flatMap((locale) => Ob
 export const generateMetadata = async ({ params }: Props) => {
   const { locale, slug } = await params;
   const s = asSlug(slug);
-  const page = s ? await getContent().getPage(s, asLocale(locale)) : null;
+  const page = s ? await serverApi.getPage(s, asLocale(locale)) : null;
   return page ? { title: page.title, description: page.intro, alternates: { languages: localeAlternates(`/info/${slug}`) } } : {};
 };
 
@@ -25,7 +25,7 @@ export default async function InfoPage({ params }: Props) {
   const locale = asLocale(raw);
   setRequestLocale(locale);
   const s = asSlug(slug);
-  const page = s ? await getContent().getPage(s, locale) : null;
+  const page = s ? await serverApi.getPage(s, locale) : null;
   if (!page) notFound();
   const faq = s === PageSlug.Faq;
   const jsonLd = faq ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: page.sections.map((q) => ({ "@type": "Question", name: q.heading, acceptedAnswer: { "@type": "Answer", text: q.body } })) } : null;

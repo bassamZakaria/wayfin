@@ -10,7 +10,7 @@ Market analysis and the extra feature (visa-ready booking): [docs/MARKET.md](doc
 nvm use            # Node 22
 corepack enable    # pnpm 10
 pnpm install
-pnpm dev:web       # http://localhost:3000
+pnpm dev:web       # API on http://localhost:4100 + web on http://localhost:3000
 pnpm dev:admin     # http://localhost:3001  (mock mode: any email = admin)
 pnpm dev:mobile    # Expo: press i / a, or scan with Expo Go
 ```
@@ -21,7 +21,8 @@ No keys needed: without Firebase env vars everything runs on **mock data + mock 
 
 ```
 apps/
-  web/      Next.js 16 App Router + MUI 9: Arabic (RTL, default) + English, SSG listings, /api backend, Playwright e2e
+  api/      NestJS 11 API (@wayfin/api-server): supplier, content, sessions, bookings, profile, /api/admin/*
+  web/      Next.js 16 App Router + MUI 9: Arabic (RTL, default) + English, SSG listings, Playwright e2e
   admin/    Next.js back office: dashboard, hotels + rates, bookings
   mobile/   Expo SDK 58 + Expo Router: tabs, form-sheet search, paywall
 packages/
@@ -31,7 +32,6 @@ packages/
   auth/     AuthClient interface; Firebase adapter + mock adapter (Auth0 = one more adapter)
   ui/       design tokens + mascot shapes, shared by web (theme.css) and mobile (StyleSheet)
   seed/     fictional destinations, hotels, deals, pages (AR + EN)
-  backend/  server-only: hotel supplier (LiteAPI-shaped mock + mapper) and content store
   i18n/     UI labels in Arabic and English, shared by web and mobile
 ```
 
@@ -52,14 +52,15 @@ the lowest-common-denominator UI. React Native Web is the option if a screen eve
 
 - **Routes:** `/ar/...` (default, right-to-left) and `/en/...`. `/` redirects by browser language.
 - **Everything comes from the backend.** Hotels, prices, destinations, deals, plans, quiz options, reviews, FAQ and
-  legal pages are served by `/api/*` route handlers over `@wayfin/backend`. Mobile will call the same routes. Only button
+  legal pages are served by the NestJS API in `apps/api`; web proxies `/api/*` to it (`API_ORIGIN`, default
+  `http://localhost:4100`) and `next build` needs it running. Mobile will call the same routes with a bearer token. Only button
   and label text lives in `@wayfin/i18n`.
 - **Supplier:** `createMockSupplier()` returns LiteAPI-shaped responses run through the same `mapRates` mapper a real
-  supplier (LiteAPI, GTBeds) would use. Swap it in `getSupplier()`.
+  supplier (LiteAPI, GTBeds) would use. Swap it in `apps/api/src/integrations/supplier/supplier.module.ts`.
 - **Member prices are hidden on the server.** `/api/stays` and `/api/rates` drop `memberTotal` unless the request has a
-  member session cookie (mock: set by `/api/session` on subscribe).
+  member session (an opaque `wf_sid` HttpOnly cookie, or `Authorization: Bearer` from `POST /api/session/token`).
 - **Caching:** RTK Query in the browser; listings and hotel pages are statically generated and revalidated.
-  Next step: a Redis cache wrapped around `getSupplier()` so repeated searches don't hit the supplier.
+  The API caches supplier rates (10 min) and hotel content (1 day) in memory; Redis is the next step.
 - **Analytics:** Vercel Web Analytics (page views) and Speed Insights (real-user Core Web Vitals), enabled in the Vercel
   project. Home-page events: `search_opened`, `search_submitted`, `destination_clicked`, `deal_clicked`
   (`src/lib/analytics.ts`). Custom events show on Vercel Pro; page views and vitals are free.

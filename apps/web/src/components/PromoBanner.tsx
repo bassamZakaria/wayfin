@@ -1,10 +1,10 @@
 import { Alert, Container } from "@mui/material";
-import { getContent } from "@wayfin/backend";
+import { serverApi } from "@/lib/serverApi";
 import type { Locale } from "@wayfin/types";
 import { TextLink } from "./links";
 
 export const PromoBanner = async ({ locale }: { locale: Locale }) => {
-  const promo = await getContent().getActivePromo(locale);
+  const promo = await serverApi.getActivePromo(locale);
   if (!promo) return null;
   return (
     <Container maxWidth="lg" sx={{ pt: 1 }}>

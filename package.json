@@ -5,7 +5,8 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "dev": "turbo run dev --parallel",
-    "dev:web": "turbo run dev --filter=@wayfin/web",
+    "dev:web": "turbo run dev --filter=@wayfin/web --filter=@wayfin/api-server",
+    "dev:api": "turbo run dev --filter=@wayfin/api-server",
     "dev:admin": "turbo run dev --filter=@wayfin/admin",
     "dev:mobile": "pnpm --filter @wayfin/mobile start",
     "build": "turbo run build",

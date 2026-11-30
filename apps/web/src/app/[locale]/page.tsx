@@ -1,7 +1,7 @@
 import { Box, Grid, Stack, Typography } from "@mui/material";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getContent } from "@wayfin/backend";
+import { serverApi } from "@/lib/serverApi";
 import { PageSlug } from "@wayfin/types";
 import { DestinationCard } from "@/components/DestinationCard";
 import { Greeting } from "@/components/Greeting";
@@ -16,8 +16,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const locale = asLocale((await params).locale);
   setRequestLocale(locale);
   const t = await getTranslations("home");
-  const content = getContent();
-  const [destinations, packages, how] = await Promise.all([content.getDestinations(locale), content.getPackages(locale), content.getPage(PageSlug.HowItWorks, locale)]);
+  const [destinations, packages, how] = await Promise.all([serverApi.getDestinations(locale), serverApi.getPackages(locale), serverApi.getPage(PageSlug.HowItWorks, locale)]);
   const hero = destinations[0];
 
   return (

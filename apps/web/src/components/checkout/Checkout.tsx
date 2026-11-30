@@ -7,8 +7,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { fitsPackage, formatIsoDate, nightsBetween, priceOf } from "@wayfin/core";
-import { useCreateBookingMutation, usePlan, useMemberSessionQuery, usePrebookMutation, useStayRatesQuery, useTravelPackageQuery } from "@wayfin/api";
-import { ApiError, CurrencyCode, Plan, StaySearch, SupplierErrorCode, type HotelContent } from "@wayfin/types";
+import { useBookMutation, usePlan, useMemberSessionQuery, usePrebookMutation, useStayRatesQuery, useTravelPackageQuery } from "@wayfin/api";
+import { ApiError, Plan, StaySearch, SupplierErrorCode, type HotelContent } from "@wayfin/types";
 import { useRouter } from "@/i18n/navigation";
 import { asLocale } from "@/i18n/routing";
 import { fromSearchParams } from "@/lib/searchParams";
@@ -19,7 +19,8 @@ import { PriceTotal, useMoney } from "../Money";
 import { useAuth } from "../Providers";
 import { RefundChip } from "../results/StayCard";
 
-type Quote = { total: number; changed: boolean };
+type Quote = { total: number; changed: boolean; prebookId: string };
+type BookingTarget = { prebookId: string } | { packageId: string };
 
 export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   const t = useTranslations();
@@ -38,7 +39,7 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   const { data: offer, isLoading, isError, error, refetch } = useStayRatesQuery(search && offerId ? { hotelId: hotel.id, search } : skipToken);
   const { data: pkg, error: pkgError, refetch: refetchPkg } = useTravelPackageQuery(packageId ? { id: packageId, locale } : skipToken);
   const [prebook, prebookState] = usePrebookMutation();
-  const [createBooking, bookingState] = useCreateBookingMutation();
+  const [createBooking, bookingState] = useBookMutation();
   const [guest, setGuest] = useState("");
   const displayName = user?.displayName;
   useEffect(() => { if (displayName) setGuest((g) => g || displayName); }, [displayName]);
@@ -70,27 +71,24 @@ export const Checkout = ({ hotel }: { hotel: HotelContent }) => {
   const roomName = pkg?.title ?? rate?.roomName ?? "";
   const guestError = touched && guest.trim().length < 2;
 
-  const book = async (amount: number) => {
-    if (!user) return;
-    const res = await createBooking({
-      uid: user.uid, hotelId: hotel.id, roomId: offerId ?? packageId ?? "", checkIn: search.checkIn, checkOut: search.checkOut, travellers: search.travellers,
-      total: amount, currency: CurrencyCode.enum.USD, leadGuest: guest.trim(), offerId: offerId ?? undefined, hotelName: hotel.name, roomName,
-    });
+  const book = async (target: BookingTarget) => {
+    const res = await createBooking({ ...target, hotelId: hotel.id, search, leadGuest: guest.trim() });
     if ("data" in res && res.data) router.push(`/trips/${res.data.id}`);
   };
 
   const confirm = async () => {
     setTouched(true);
     if (guest.trim().length < 2) return;
-    if (quote?.changed || pkg) return book(total);
+    if (pkg) return book({ packageId: pkg.id });
+    if (quote?.changed) return book({ prebookId: quote.prebookId });
     const res = await prebook(offerId ?? "");
     if ("error" in res) {
       const body = res.error && "data" in res.error ? ApiError.safeParse(res.error.data) : null;
       if (body?.success && body.data.code === SupplierErrorCode.OfferExpired) setExpired(true);
       return;
     }
-    if (res.data.priceChanged) return setQuote({ total: res.data.total, changed: true });
-    return book(res.data.total);
+    if (res.data.priceChanged) return setQuote({ total: res.data.total, changed: true, prebookId: res.data.prebookId });
+    return book({ prebookId: res.data.prebookId });
   };
 
   return (

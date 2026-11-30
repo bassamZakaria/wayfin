@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { Typography } from "@mui/material";
-import { getContent, getSupplier } from "@wayfin/backend";
+import { serverApi } from "@/lib/serverApi";
 import { HotelDetail } from "@/components/hotel/HotelDetail";
 import { asLocale, localeAlternates, routing } from "@/i18n/routing";
 
@@ -13,16 +13,15 @@ export const revalidate = 86400;
 export const dynamicParams = true;
 
 export const generateStaticParams = async () => {
-  const content = getContent();
-  const destinations = await content.getDestinations(routing.defaultLocale);
-  const lists = await Promise.all(destinations.map((d) => content.getDestination(d.id, routing.defaultLocale)));
+  const destinations = await serverApi.getDestinations(routing.defaultLocale);
+  const lists = await Promise.all(destinations.map((d) => serverApi.getDestination(d.id, routing.defaultLocale)));
   const ids = lists.flatMap((l) => l?.hotels.map((h) => h.id) ?? []);
   return routing.locales.flatMap((locale) => ids.map((id) => ({ locale, id })));
 };
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { locale, id } = await params;
-  const hotel = await getSupplier().getHotel(id, asLocale(locale));
+  const hotel = await serverApi.getHotel(id, asLocale(locale));
   if (!hotel) return {};
   return {
     title: hotel.name,
@@ -36,7 +35,7 @@ export default async function HotelPage({ params }: Props) {
   const { locale: raw, id } = await params;
   const locale = asLocale(raw);
   setRequestLocale(locale);
-  const hotel = await getSupplier().getHotel(id, locale);
+  const hotel = await serverApi.getHotel(id, locale);
   if (!hotel) notFound();
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Hotel", name: hotel.name, description: hotel.about, image: hotel.images,

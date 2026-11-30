@@ -1,6 +1,6 @@
 import { Grid, Stack, Typography } from "@mui/material";
 import { setRequestLocale } from "next-intl/server";
-import { getContent } from "@wayfin/backend";
+import { serverApi } from "@/lib/serverApi";
 import { PageSlug } from "@wayfin/types";
 import { Finn } from "@/components/Finn";
 import { MembershipStatus } from "@/components/MembershipStatus";
@@ -9,14 +9,14 @@ import { asLocale } from "@/i18n/routing";
 type Props = { params: Promise<{ locale: string }> };
 
 export const generateMetadata = async ({ params }: Props) => {
-  const page = await getContent().getPage(PageSlug.Membership, asLocale((await params).locale));
+  const page = await serverApi.getPage(PageSlug.Membership, asLocale((await params).locale));
   return { title: page?.title, description: page?.intro };
 };
 
 export default async function MembershipPage({ params }: Props) {
   const locale = asLocale((await params).locale);
   setRequestLocale(locale);
-  const page = await getContent().getPage(PageSlug.Membership, locale);
+  const page = await serverApi.getPage(PageSlug.Membership, locale);
   return (
     <Grid container spacing={4}>
       <Grid size={{ xs: 12, md: 6 }}>

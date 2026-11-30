@@ -6,7 +6,7 @@ import { useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { formatIsoDate, nightsBetween } from "@wayfin/core";
 import { localToday } from "@/lib/today";
-import { useBookingsQuery } from "@wayfin/api";
+import { useMyBookingsQuery } from "@wayfin/api";
 import { BookingStatus } from "@wayfin/types";
 import { Link } from "@/i18n/navigation";
 import { asLocale } from "@/i18n/routing";
@@ -35,7 +35,7 @@ export const TripsList = ({ today = localToday() }: { today?: string }) => {
   const locale = asLocale(useLocale());
   const { user, ready } = useAuth();
   const [tab, setTab] = useState(TripTab.Upcoming);
-  const { data, isLoading, isError, refetch } = useBookingsQuery(user ? user.uid : skipToken);
+  const { data, isLoading, isError, refetch } = useMyBookingsQuery(user ? undefined : skipToken);
   const fmt = (iso: string) => formatIsoDate(iso, locale, { day: "numeric", month: "short", year: "numeric" });
 
   if (ready && !user) {
