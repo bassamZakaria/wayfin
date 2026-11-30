@@ -1,0 +1,63 @@
+{
+  "data": [
+    {
+      "hotelId": "h-sura",
+      "roomTypes": [
+        {
+          "offerId": "off-sura-dbl",
+          "rates": [
+            {
+              "rateId": "r1",
+              "name": "Standard Double or Twin Room - 2 Twin Beds (Non Refundable)",
+              "boardName": "Room Only",
+              "retailRate": {
+                "total": [{ "amount": 725.4, "currency": "USD" }],
+                "initialPrice": [{ "amount": 886, "currency": "USD" }],
+                "suggestedSellingPrice": [{ "amount": 860, "currency": "USD", "source": "public" }]
+              },
+              "cancellationPolicies": { "refundableTag": "NRFN", "cancelPolicyInfos": [] }
+            }
+          ]
+        },
+        {
+          "offerId": "off-sura-fam",
+          "rates": [
+            {
+              "rateId": "r2",
+              "name": "Family Room (Refundable)",
+              "boardName": "Breakfast Included",
+              "retailRate": {
+                "total": [{ "amount": 1100, "currency": "USD" }],
+                "initialPrice": [{ "amount": 1200, "currency": "USD" }],
+                "suggestedSellingPrice": [{ "amount": 1290, "currency": "USD", "source": "public" }]
+              },
+              "cancellationPolicies": {
+                "refundableTag": "RFN",
+                "cancelPolicyInfos": [{ "cancelTime": "2027-03-03 23:59:00", "amount": 0, "currency": "USD", "type": "amount" }]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hotelId": "h-cheap",
+      "roomTypes": [
+        {
+          "offerId": "off-cheap-dbl",
+          "rates": [
+            {
+              "rateId": "r3",
+              "name": "Bed in Dormitory Standard (Non Refundable)",
+              "retailRate": {
+                "total": [{ "amount": 185, "currency": "USD" }],
+                "initialPrice": [{ "amount": 170, "currency": "USD" }]
+              },
+              "cancellationPolicies": { "refundableTag": "NRFN", "cancelPolicyInfos": [] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

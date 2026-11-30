@@ -215,3 +215,42 @@ export enum PersonaId { Explorer = "explorer", Regular = "regular", Occasional =
 
 export const AccountSnapshot = z.object({ bookings: z.array(Booking), profiles: z.array(UserProfile) });
 export type AccountSnapshot = z.infer<typeof AccountSnapshot>;
+
+export const ProfileUpdate = z.object({
+  fullName: z.string().trim().min(1).max(80),
+  nationality: z.string().length(2),
+  currency: CurrencyCode,
+  quiz: QuizAnswers,
+}).partial().strict();
+export type ProfileUpdate = z.infer<typeof ProfileUpdate>;
+
+export const SignIn = z.object({ email: z.string().trim().toLowerCase().email().max(200), name: z.string().trim().min(1).max(80).optional() }).strict();
+export type SignIn = z.infer<typeof SignIn>;
+
+const LeadGuest = z.string().trim().min(2).max(100);
+const BookingTarget = z.object({ hotelId: z.string().min(1).max(200), search: StaySearch, leadGuest: LeadGuest });
+export const CreateBooking = z.union([
+  BookingTarget.extend({ prebookId: z.string().min(1).max(300) }).strict(),
+  BookingTarget.extend({ packageId: z.string().min(1).max(200) }).strict(),
+]);
+export type CreateBooking = z.infer<typeof CreateBooking>;
+
+export const TravelPackageRecord = z.object({
+  id: z.string().min(1).max(200),
+  destinationId: z.string().min(1),
+  hotelId: z.string().min(1),
+  title: Localized,
+  summary: Localized,
+  nights: z.number().int().min(1).max(MAX_STAY_NIGHTS),
+  extras: z.array(z.enum(PackageExtra)),
+  priceTotal: z.number().int().positive(),
+  publicTotal: z.number().int().positive(),
+  currency: CurrencyCode,
+  image: z.string().url(),
+  validFrom: z.string().date(),
+  validTo: z.string().date(),
+});
+export type TravelPackageRecord = z.infer<typeof TravelPackageRecord>;
+
+export const SessionToken = z.object({ token: z.string() });
+export type SessionToken = z.infer<typeof SessionToken>;

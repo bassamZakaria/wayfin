@@ -1,0 +1,32 @@
+{
+  "name": "@wayfin/api-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.10",
+    "@nestjs/core": "11.2.10",
+    "@nestjs/platform-express": "11.2.10",
+    "@wayfin/core": "workspace:*",
+    "@wayfin/seed": "workspace:*",
+    "@wayfin/types": "workspace:*",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "tsx": "4.23.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "11.2.10",
+    "@types/node": "^22.10.0",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2",
+    "vitest": "^5.1.2"
+  }
+}

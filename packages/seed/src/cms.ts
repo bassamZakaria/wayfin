@@ -1,15 +1,11 @@
-import { PackageExtra, PageSlug, Plan, type CurrencyCode, type Localized } from "@wayfin/types";
+import { PackageExtra, PageSlug, Plan, type Localized, type TravelPackageRecord } from "@wayfin/types";
 
 type PaidPlan = Exclude<Plan, "free">;
 
 const L = (en: string, ar: string): Localized => ({ en, ar });
 const img = (seed: string, w = 1200, h = 800) => `https://picsum.photos/seed/wayfin-${seed}/${w}/${h}`;
 
-export type PackageSeed = {
-  id: string; destinationId: string; hotelId: string; title: Localized; summary: Localized; nights: number;
-  extras: PackageExtra[]; priceTotal: number; publicTotal: number; currency: CurrencyCode; image: string;
-  validFrom: string; validTo: string;
-};
+export type PackageSeed = TravelPackageRecord;
 
 export const packageSeeds: PackageSeed[] = [
   {
