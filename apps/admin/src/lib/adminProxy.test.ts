@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BookingStatus } from "@wayfin/types";
 import { ADMIN_KEY_HEADER, proxyAdmin } from "./adminProxy";
 
 const ctx = (...path: string[]) => ({ params: Promise.resolve({ path }) });
@@ -15,22 +16,22 @@ describe("admin proxy", () => {
   it("adds the server key, ignores the client's key and cookies, and forwards method, body and status", async () => {
     vi.stubEnv("ADMIN_API_KEY", "server-secret");
     vi.stubEnv("API_ORIGIN", "http://api.test");
-    const fetchMock = upstream(Response.json({ id: "b1", status: "cancelled" }, { status: 200 }));
+    const fetchMock = upstream(Response.json({ id: "b1", status: BookingStatus.enum.cancelled }, { status: 200 }));
     const req = new Request("http://admin.test/api/admin/bookings/b1", {
-      method: "PATCH", body: JSON.stringify({ status: "cancelled" }),
+      method: "PATCH", body: JSON.stringify({ status: BookingStatus.enum.cancelled }),
       headers: { [ADMIN_KEY_HEADER]: "client-guess", cookie: "sid=1", "content-type": "text/plain" },
     });
 
     const res = await proxyAdmin(req, ctx("bookings", "b1"));
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe("http://api.test/api/admin/bookings/b1");
-    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "PATCH", body: JSON.stringify({ status: "cancelled" }) });
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "PATCH", body: JSON.stringify({ status: BookingStatus.enum.cancelled }) });
     const headers = sentHeaders(fetchMock);
     expect(headers.get(ADMIN_KEY_HEADER)).toBe("server-secret");
     expect(headers.get("cookie")).toBeNull();
     expect(headers.get("content-type")).toBe("application/json");
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ id: "b1", status: "cancelled" });
+    expect(await res.json()).toEqual({ id: "b1", status: BookingStatus.enum.cancelled });
   });
 
   it("passes a 204 through with no body", async () => {

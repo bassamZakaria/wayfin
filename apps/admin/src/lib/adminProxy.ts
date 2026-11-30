@@ -1,7 +1,8 @@
 export const ADMIN_KEY_HEADER = "x-admin-key";
 // Must match AdminGuard's dev default in apps/api/src/common/auth/guards.ts.
 const DEV_ADMIN_KEY = "wayfin-dev-admin";
-const COLLECTIONS = new Set(["hotels", "bookings", "members", "packages"]);
+enum AdminCollection { Hotels = "hotels", Bookings = "bookings", Members = "members", Packages = "packages" }
+const COLLECTIONS = new Set<string>(Object.values(AdminCollection));
 const WITH_BODY = new Set(["PUT", "PATCH"]);
 const NO_BODY_STATUSES = new Set([204, 304]);
 const UPSTREAM_TIMEOUT_MS = 10_000;

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BookingStatus, type Booking } from "@wayfin/types";
+import { BookingStatus, CurrencyCode, type Booking } from "@wayfin/types";
 import { adminApi, makeAdminStore } from "./index";
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
 
 const booking = (id: string): Booking => ({
   id, uid: "u1", hotelId: "h1", roomId: "r1", checkIn: "2027-01-07", checkOut: "2027-01-10", travellers: { adults: 1, children: 0, rooms: 1 },
-  total: 1000, currency: "USD", status: BookingStatus.enum.confirmed, createdAt: "2027-01-01T00:00:00.000Z", voucherCode: id, pin: "1234", leadGuest: "Guest",
+  total: 1000, currency: CurrencyCode.enum.USD, status: BookingStatus.enum.confirmed, createdAt: "2027-01-01T00:00:00.000Z", voucherCode: id, pin: "1234", leadGuest: "Guest",
 });
 
 describe("adminApi", () => {

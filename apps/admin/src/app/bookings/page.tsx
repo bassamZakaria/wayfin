@@ -16,20 +16,20 @@ const STATUS_LABEL: Record<BookingStatus, string> = {
 export default function Bookings() {
   const { data = [], isLoading, error, refetch } = useAdminBookingsQuery();
   const [update] = useAdminSetBookingStatusMutation();
-  const [pendingId, setPendingId] = useState<string>();
+  const [pending, setPending] = useState<{ id: string; status: BookingStatus }>();
   const [failure, setFailure] = useState<string>();
 
   const onChange = async (b: Booking, value: string) => {
     const status = BookingStatus.safeParse(value);
-    if (pendingId || !status.success) return;
-    setPendingId(b.id);
+    if (pending || !status.success) return;
+    setPending({ id: b.id, status: status.data });
     setFailure(undefined);
     try {
       await update({ id: b.id, status: status.data }).unwrap();
     } catch (e) {
       setFailure(`${b.voucherCode}: ${errorMessage(e)}`);
     } finally {
-      setPendingId(undefined);
+      setPending(undefined);
     }
   };
 
@@ -41,16 +41,16 @@ export default function Bookings() {
         <table className="w-full rounded-2xl bg-surface text-left text-sm shadow-sm">
           <thead className="bg-canvas text-xs uppercase text-ink-muted"><tr><th className="p-3">Voucher</th><th>Hotel</th><th>Guest</th><th>Stay</th><th>Total</th><th>Status</th></tr></thead>
           <tbody className="divide-y divide-line">{data.map((b) => {
-            const pending = pendingId === b.id;
+            const saving = pending?.id === b.id ? pending : undefined;
             return (
-              <tr key={b.id} aria-busy={pending}>
+              <tr key={b.id} aria-busy={!!saving}>
                 <td className="p-3 font-mono">{b.voucherCode}</td><td>{b.hotelName ?? b.hotelId}</td><td>{b.leadGuest}</td>
                 <td>{formatStayRange(b.checkIn, b.checkOut)}</td><td>{formatMoney(b.total)}</td>
                 <td className="py-2">
-                  <select aria-label={`Status for ${b.voucherCode}`} value={b.status} disabled={pending} onChange={(e) => void onChange(b, e.target.value)} className="rounded border border-line px-2 py-1 disabled:opacity-50">
+                  <select aria-label={`Status for ${b.voucherCode}`} value={saving?.status ?? b.status} disabled={!!saving} onChange={(e) => void onChange(b, e.target.value)} className="rounded border border-line px-2 py-1 disabled:opacity-50">
                     {BookingStatus.options.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
                   </select>
-                  {pending && <span role="status" className="ms-2 text-xs text-ink-muted">Saving…</span>}
+                  {saving && <span role="status" className="ms-2 text-xs text-ink-muted">Saving…</span>}
                 </td>
               </tr>
             );
