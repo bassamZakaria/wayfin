@@ -64,8 +64,10 @@ describe("POST /api/rates", () => {
 });
 
 describe("POST /api/prebook", () => {
-  it("is for members only", async () => {
+  it("is for members only: 401 without a session, 403 for a free one", async () => {
     expect((await t.http().post("/api/prebook").send({ offerId: "x" }).expect(401)).body).toEqual({ message: "Members only" });
+    const { token } = (await t.http().post("/api/session/token").send({}).expect(200)).body;
+    expect((await t.http().post("/api/prebook").set({ authorization: `Bearer ${token}` }).send({ offerId: "x" }).expect(403)).body).toEqual({ message: "Members only" });
   });
   it("checks JSON before membership and membership before the body", async () => {
     await t.http().post("/api/prebook").set("content-type", "text/plain").send("x").expect(415);

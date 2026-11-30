@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CurrencyCode, Locale, type HotelContent, type RateOffer, type StayOffer, type TravelPackage } from "@wayfin/types";
-import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving, monthGrid, forGuests, formatIsoDate, fitsPackage } from "./index";
+import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving, monthGrid, forGuests, formatIsoDate, fitsPackage, PACKAGE_TRAVELLERS } from "./index";
 
 const content = (id: string, stars = 4, name = `Hotel ${id}`): HotelContent => ({
   id, destinationId: "ist", name, stars, address: "x", about: "x", images: ["https://example.com/a.jpg"], amenities: [],
@@ -123,12 +123,19 @@ describe("fitsPackage", () => {
     id: "p1", destinationId: "ist", hotelId: "h1", title: "x", summary: "x", nights: 3, extras: [], priceTotal: 50_000, publicTotal: 60_000,
     currency: CurrencyCode.enum.USD, imageUrl: "x", validFrom: "2027-03-01", validTo: "2027-03-31",
   };
-  it("accepts the deal's hotel and nights inside its dates", () => {
-    expect(fitsPackage(pkg, "h1", { checkIn: "2027-03-10", checkOut: "2027-03-13" })).toBe(true);
+  const travellers = PACKAGE_TRAVELLERS;
+  it("accepts the deal's hotel, nights and party inside its dates", () => {
+    expect(fitsPackage(pkg, "h1", { checkIn: "2027-03-10", checkOut: "2027-03-13", travellers })).toBe(true);
   });
   it("rejects another hotel, other nights or dates outside the deal", () => {
-    expect(fitsPackage(pkg, "h2", { checkIn: "2027-03-10", checkOut: "2027-03-13" })).toBe(false);
-    expect(fitsPackage(pkg, "h1", { checkIn: "2027-03-10", checkOut: "2027-03-20" })).toBe(false);
-    expect(fitsPackage(pkg, "h1", { checkIn: "2027-04-02", checkOut: "2027-04-05" })).toBe(false);
+    expect(fitsPackage(pkg, "h2", { checkIn: "2027-03-10", checkOut: "2027-03-13", travellers })).toBe(false);
+    expect(fitsPackage(pkg, "h1", { checkIn: "2027-03-10", checkOut: "2027-03-20", travellers })).toBe(false);
+    expect(fitsPackage(pkg, "h1", { checkIn: "2027-04-02", checkOut: "2027-04-05", travellers })).toBe(false);
+  });
+  it("rejects a party the deal is not sold for", () => {
+    const stay = { checkIn: "2027-03-10", checkOut: "2027-03-13" };
+    expect(fitsPackage(pkg, "h1", { ...stay, travellers: { ...travellers, rooms: 2 } })).toBe(false);
+    expect(fitsPackage(pkg, "h1", { ...stay, travellers: { ...travellers, adults: 4 } })).toBe(false);
+    expect(fitsPackage(pkg, "h1", { ...stay, travellers: { ...travellers, children: 1 } })).toBe(false);
   });
 });

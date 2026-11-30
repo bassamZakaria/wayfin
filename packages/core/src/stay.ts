@@ -1,4 +1,4 @@
-import { CurrencyCode, Locale, type Filters, type Hotel, type RateOffer, type StayOffer, type StaySearch, type TravelPackage } from "@wayfin/types";
+import { CurrencyCode, Locale, type Filters, type Hotel, type RateOffer, type StayOffer, type StaySearch, type TravelPackage, type Travellers } from "@wayfin/types";
 import { nightsBetween } from "./dates";
 import { savingPercent } from "./pricing";
 
@@ -69,5 +69,11 @@ export const forGuests = (o: StayOffer): StayOffer => {
 export const formatIsoDate = (iso: string, locale: Locale, opts: Intl.DateTimeFormatOptions): string =>
   new Intl.DateTimeFormat(localeTag(locale), { timeZone: "UTC", ...opts }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
 
-export const fitsPackage = (p: TravelPackage, hotelId: string, s: Pick<StaySearch, "checkIn" | "checkOut">): boolean =>
-  p.hotelId === hotelId && nightsBetween(s.checkIn, s.checkOut) === p.nights && s.checkIn >= p.validFrom && s.checkIn <= p.validTo;
+export const PACKAGE_TRAVELLERS: Travellers = { adults: 2, children: 0, rooms: 1 };
+
+const samePartyAs = (a: Travellers, b: Travellers): boolean => a.adults === b.adults && a.children === b.children && a.rooms === b.rooms;
+
+// shortcut: every package is sold for PACKAGE_TRAVELLERS, add a party field to TravelPackage when a deal is sold for another party
+export const fitsPackage = (p: TravelPackage, hotelId: string, s: Pick<StaySearch, "checkIn" | "checkOut" | "travellers">): boolean =>
+  p.hotelId === hotelId && nightsBetween(s.checkIn, s.checkOut) === p.nights && s.checkIn >= p.validFrom && s.checkIn <= p.validTo
+  && samePartyAs(s.travellers, PACKAGE_TRAVELLERS);

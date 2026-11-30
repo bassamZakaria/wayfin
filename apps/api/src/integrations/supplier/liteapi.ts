@@ -30,4 +30,4 @@ export const LiteRatesResponse = z.union([
 ]);
 export type LiteRatesResponse = z.infer<typeof LiteRatesResponse>;
 
-export const REFUNDABLE_TAG = "RFN";
+export enum RefundableTag { Refundable = "RFN", NonRefundable = "NRFN" }

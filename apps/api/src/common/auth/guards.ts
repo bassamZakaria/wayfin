@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { Injectable, UnauthorizedException, type CanActivate, type ExecutionContext } from "@nestjs/common";
+import { ForbiddenException, Injectable, UnauthorizedException, type CanActivate, type ExecutionContext } from "@nestjs/common";
 import { Plan } from "@wayfin/types";
 import type { SessionRequest } from "./session";
 
@@ -10,7 +10,9 @@ export const isMember = (plan: Plan | undefined): boolean => plan !== undefined 
 @Injectable()
 export class MemberGuard implements CanActivate {
   canActivate(ctx: ExecutionContext): boolean {
-    if (!isMember(requestOf(ctx).session?.plan)) throw new UnauthorizedException("Members only");
+    const session = requestOf(ctx).session;
+    if (!session) throw new UnauthorizedException("Members only");
+    if (!isMember(session.plan)) throw new ForbiddenException("Members only");
     return true;
   }
 }

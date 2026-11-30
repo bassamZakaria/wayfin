@@ -48,12 +48,34 @@ describe("/api/session", () => {
     const agent = t.agent();
     const first = (await agent.post("/api/session").send({ plan: "annual" })).headers["set-cookie"]?.[0];
     const signIn = await agent.post("/api/session/sign-in").send({ email: "Rotate@Example.com" }).expect(200);
-    expect(signIn.body).toMatchObject({ email: "rotate@example.com", fullName: "rotate", plan: "free" });
+    expect(signIn.body).toMatchObject({ email: "rotate@example.com", fullName: "rotate", plan: "annual" });
     expect(signIn.headers["set-cookie"]?.[0]).not.toEqual(first);
     expect((await agent.get("/api/session")).body).toEqual({ plan: "annual" });
     await agent.post("/api/session/sign-out").send({}).expect(204);
     await agent.get("/api/profile").expect(401);
     expect((await agent.get("/api/session")).body).toEqual({ plan: "free" });
+  });
+  it("keeps a paid plan with the member across sign-out, on the web and on a new device", async () => {
+    const web = await signedIn("keeps-plan@example.com", "annual");
+    await web.post("/api/session/sign-out").send({}).expect(204);
+    expect((await web.get("/api/session")).body).toEqual({ plan: "free" });
+    expect((await web.post("/api/session/sign-in").send({ email: "keeps-plan@example.com" }).expect(200)).body.plan).toBe("annual");
+    expect((await web.get("/api/session")).body).toEqual({ plan: "annual" });
+    const { token } = (await t.http().post("/api/session/token").send({}).expect(200)).body;
+    const auth = { authorization: `Bearer ${token}` };
+    await t.http().post("/api/session/sign-in").set(auth).send({ email: "keeps-plan@example.com" }).expect(200);
+    expect((await t.http().get("/api/session").set(auth).expect(200)).body).toEqual({ plan: "annual" });
+  });
+  it("answers 401 to an unknown bearer token instead of opening a cookie session", async () => {
+    const auth = { authorization: "Bearer gone-after-a-restart" };
+    expect((await t.http().get("/api/session").set(auth).expect(401)).body).toEqual({ message: "Unknown session" });
+    const res = await t.http().post("/api/session").set(auth).send({ plan: "annual" }).expect(401);
+    expect(res.headers["set-cookie"]).toBeUndefined();
+    await t.http().post("/api/session/sign-in").set(auth).send({ email: "ghost@example.com" }).expect(401);
+  });
+  it("tells a live guest token apart from an unknown one", async () => {
+    const { token } = (await t.http().post("/api/session/token").send({}).expect(200)).body;
+    expect((await t.http().get("/api/session").set({ authorization: `Bearer ${token}` }).expect(200)).body).toEqual({ plan: "free" });
   });
 });
 
@@ -110,6 +132,16 @@ describe("/api/bookings", () => {
     const guest = await signedIn("pkg-guest@example.com");
     expect((await guest.post("/api/bookings").send(body).expect(201)).body.total).toBe(79_500);
     await member.post("/api/bookings").send({ ...body, search: search({ checkIn: "2026-12-10", checkOut: "2026-12-12" }) }).expect(404);
+  });
+  it("refuses a package for a party it is not sold for", async () => {
+    const member = await signedIn("pkg-party@example.com", "annual");
+    const body = (travellers: Record<string, number>) => ({
+      packageId: "istanbul-5-nights-transfer", hotelId: "galata-courtyard-suites", leadGuest: "Sara Ali",
+      search: search({ checkIn: "2026-12-10", checkOut: "2026-12-15", travellers }),
+    });
+    for (const travellers of [{ adults: 2, children: 0, rooms: 3 }, { adults: 6, children: 0, rooms: 1 }, { adults: 2, children: 2, rooms: 1 }]) {
+      expect((await member.post("/api/bookings").send(body(travellers)).expect(404)).body).toEqual({ message: "This offer is no longer available" });
+    }
   });
   it("is for signed-in users only", async () => {
     await t.http().get("/api/bookings").expect(401);

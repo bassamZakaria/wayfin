@@ -14,8 +14,8 @@ export class SessionController {
 
   @Get()
   @Header("cache-control", "no-store")
-  read(@CurrentSession() { session }: RequestSession) {
-    return { plan: this.sessions.planOf(session) };
+  read(@CurrentSession() current: RequestSession) {
+    return { plan: this.sessions.planOf(current) };
   }
 
   @Post()

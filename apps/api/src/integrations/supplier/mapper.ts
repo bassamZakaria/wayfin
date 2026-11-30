@@ -1,6 +1,6 @@
 import { CurrencyCode, SupplierErrorCode, type HotelContent, type RateOffer, type StayOffer } from "@wayfin/types";
 import { priceOf } from "@wayfin/core";
-import { LiteRatesResponse, REFUNDABLE_TAG } from "./liteapi";
+import { LiteRatesResponse, RefundableTag } from "./liteapi";
 
 export class SupplierError extends Error {
   constructor(message: string, readonly code: SupplierErrorCode | string) {
@@ -29,7 +29,7 @@ export const mapRates = (json: unknown, hotels: Map<string, HotelContent>, night
         offerId,
         roomName: r.name,
         boardName: r.boardName,
-        refundable: r.cancellationPolicies.refundableTag === REFUNDABLE_TAG,
+        refundable: r.cancellationPolicies.refundableTag === RefundableTag.Refundable,
         cancelUntil: r.cancellationPolicies.cancelPolicyInfos[0]?.cancelTime,
         publicTotal: Math.max(reference, memberTotal),
         memberTotal: reference > memberTotal ? memberTotal : undefined,

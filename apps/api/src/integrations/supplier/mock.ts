@@ -2,7 +2,7 @@ import { CurrencyCode, Locale, PlaceKind, StaySearch, SupplierErrorCode, type Ho
 import { nightsBetween } from "@wayfin/core";
 import { destinationText, hotelAbout, hotels as seedHotels, places, type Place } from "@wayfin/seed";
 import { mapRates, SupplierError } from "./mapper";
-import { REFUNDABLE_TAG } from "./liteapi";
+import { RefundableTag } from "./liteapi";
 import type { HotelSupplier } from "./types";
 
 const PRICE_MOVES_ON_PREBOOK = new Set(["camden-lock-rooms"]);
@@ -51,7 +51,7 @@ const toLiteRates = (list: Hotel[], q: StaySearch) => {
             initialPrice: [{ amount: stayCents(r.publicNightly, factors, q.travellers.rooms) / 100, currency: CurrencyCode.enum.USD }],
           },
           cancellationPolicies: {
-            refundableTag: r.refundable ? REFUNDABLE_TAG : "NRFN",
+            refundableTag: r.refundable ? RefundableTag.Refundable : RefundableTag.NonRefundable,
             cancelPolicyInfos: r.refundable ? [{ cancelTime: `${q.checkIn} 12:00:00` }] : [],
           },
         }],
