@@ -1,14 +1,25 @@
 import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError, type FetchBaseQueryMeta } from "@reduxjs/toolkit/query/react";
 import {
-  Plan, type Booking, type CreateBooking, type DestinationView, type Locale, type OnboardingContent, type PlanView, type PrebookResult,
-  type ProfileUpdate, type SignIn, type StayOffer, type StaySearch, type TravelPackage, type UserProfile,
+  Plan, type Booking, type CreateBooking, type DestinationView, type HotelContent, type Locale, type OnboardingContent, type PlanView, type PrebookResult,
+  type ProfileUpdate, type Promo, type SignIn, type StayOffer, type StaySearch, type TravelPackage, type UserProfile,
 } from "@wayfin/types";
 import type { Place } from "@wayfin/types";
 
-export type BackendExtra = { apiBaseUrl?: string };
+export type BackendExtra = { apiBaseUrl?: string; getToken?: () => Promise<string | undefined> };
 
-const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, object, FetchBaseQueryMeta> = (args, api, extra) =>
-  fetchBaseQuery({ baseUrl: (api.extra as BackendExtra).apiBaseUrl ?? "", credentials: "include" })(args, api, extra);
+// Native clients authenticate with a bearer token instead of the wf_sid cookie, so they must not send or store cookies.
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, object, FetchBaseQueryMeta> = (args, api, extra) => {
+  const { apiBaseUrl = "", getToken } = api.extra as BackendExtra;
+  return fetchBaseQuery({
+    baseUrl: apiBaseUrl,
+    credentials: getToken ? "omit" : "include",
+    prepareHeaders: async (headers) => {
+      const token = await getToken?.();
+      if (token) headers.set("authorization", `Bearer ${token}`);
+      return headers;
+    },
+  })(args, api, extra);
+};
 
 export const MEMBER_SESSION_KEY = "member-session";
 
@@ -82,6 +93,11 @@ export const backendApi = createApi({
     }),
     plans: b.query<PlanView[], Locale>({ query: (locale) => ({ url: "/api/content/plans", params: { locale } }) }),
     onboarding: b.query<OnboardingContent, Locale>({ query: (locale) => ({ url: "/api/content/onboarding", params: { locale } }) }),
+    hotelContent: b.query<HotelContent, { id: string; locale: Locale }>({
+      query: ({ id, locale }) => ({ url: `/api/hotels/${encodeURIComponent(id)}`, params: { locale } }),
+    }),
+    travelPackages: b.query<TravelPackage[], Locale>({ query: (locale) => ({ url: "/api/content/packages", params: { locale } }) }),
+    promo: b.query<Promo | null, Locale>({ query: (locale) => ({ url: "/api/content/promo", params: { locale } }) }),
   }),
 });
 
@@ -90,6 +106,7 @@ export const {
   useSetMemberSessionMutation, useMemberSessionQuery, useDestinationsQuery: useDestinationViewsQuery, useTravelPackageQuery,
   usePlansQuery, useOnboardingQuery, useProfileQuery: useMyProfileQuery, useSaveProfileMutation: useSaveMyProfileMutation,
   useSignInMutation, useSignOutMutation, useMyBookingsQuery, useBookingQuery, useCreateBookingMutation: useBookMutation,
+  useHotelContentQuery, useTravelPackagesQuery, usePromoQuery,
 } = backendApi;
 
 export const usePlan = (): Plan => useMemberSessionQuery().data?.plan ?? Plan.enum.free;

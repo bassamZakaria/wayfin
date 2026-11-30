@@ -88,7 +88,9 @@
     "stars": "{count, plural, one {# star} other {# stars}}",
     "price": "Price for the stay",
     "clear": "Clear",
-    "show": "Show results"
+    "show": "Show results",
+    "upTo": "Up to {amount}",
+    "anyPrice": "Any price"
   },
   "price": {
     "reveal": "Reveal price",
@@ -216,7 +218,9 @@
     "nameOnce": "Your name must match your passport. You can change it once.",
     "save": "Save",
     "saved": "Saved",
-    "guest": "Guest"
+    "guest": "Guest",
+    "restart": "Restart Wayfin to finish switching the layout direction.",
+    "edit": "Edit name"
   },
   "welcome": {
     "title": "Better hotel prices for members",
@@ -228,7 +232,8 @@
     "agree": "I agree to the terms of use and privacy policy",
     "agreeRequired": "Tick the box to continue",
     "guest": "Continue as guest",
-    "submit": "Continue"
+    "submit": "Continue",
+    "emailInvalid": "Enter a valid email address"
   },
   "onboarding": {
     "progress": "Step {step} of {total}",
@@ -268,7 +273,10 @@
       "breakfast": "Breakfast daily",
       "visa-help": "Visa paperwork help",
       "city-tour": "City tour"
-    }
+    },
+    "checkIn": "Check-in {date}",
+    "earlier": "Earlier check-in",
+    "later": "Later check-in"
   },
   "destinations": {
     "title": "Destinations",
