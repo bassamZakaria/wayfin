@@ -29,7 +29,8 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, o
   })(args, api, extra);
   const first = await send();
   if (!renewToken || !sessionUnknown(first)) return first;
-  const renewed = (await getToken?.()) !== sent ? Promise.resolve() : renewToken();
+  const now = await getToken?.();
+  const renewed = now && now !== sent ? Promise.resolve() : renewToken();
   return renewed.then(send, () => first);
 };
 
