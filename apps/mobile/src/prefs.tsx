@@ -2,16 +2,18 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { Alert, I18nManager } from "react-native";
 import { formatIsoDate, formatMoney, localeTag } from "@wayfin/core";
 import { messages, translate, type MessageKey, type Values } from "@wayfin/i18n";
-import { CurrencyCode, DEFAULT_LOCALE, Locale } from "@wayfin/types";
+import { CurrencyCode, Locale } from "@wayfin/types";
 import { StoreKey, readItem, writeItem } from "./storage";
 
 export type Prefs = { locale: Locale; onboarded: boolean };
 
 const ONBOARDED = "1";
 
+const deviceLocale = (): Locale => (Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase().startsWith(Locale.Ar) ? Locale.Ar : Locale.En);
+
 export const loadPrefs = async (): Promise<Prefs> => {
   const [locale, onboarded] = await Promise.all([readItem(StoreKey.Locale), readItem(StoreKey.Onboarded)]).catch(() => [null, null]);
-  return { locale: locale === Locale.En || locale === Locale.Ar ? locale : DEFAULT_LOCALE, onboarded: onboarded === ONBOARDED };
+  return { locale: locale === Locale.En || locale === Locale.Ar ? locale : deviceLocale(), onboarded: onboarded === ONBOARDED };
 };
 
 // isRTL is read once at startup while forceRTL persists for the next launch, so always persist the choice and compare with the running layout.

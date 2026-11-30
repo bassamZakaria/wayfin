@@ -31,7 +31,7 @@ const DestinationCard = memo(({ d, width, cta, onOpen }: { d: DestinationView; w
   </Pressable>
 ));
 
-export const PackageCard = memo(({ p }: { p: TravelPackage }) => {
+const PackageCard = memo(({ p }: { p: TravelPackage }) => {
   const t = useT();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={p.title} onPress={() => router.push({ pathname: "/package/[id]", params: { id: p.id } })} style={s.card}>

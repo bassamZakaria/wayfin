@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { useState } from "react";
 import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { addDays, monthGrid } from "@wayfin/core";
 import { Locale, MAX_STAY_NIGHTS } from "@wayfin/types";
@@ -16,7 +16,7 @@ type Props = { today: string; checkIn?: string; checkOut?: string; onChange: (ra
 
 type DayProps = { iso: string; label: string; edge: boolean; inside: boolean; past: boolean; onPick: (iso: string) => void };
 
-const Day = memo(({ iso, label, edge, inside, past, onPick }: DayProps) => (
+const Day = ({ iso, label, edge, inside, past, onPick }: DayProps) => (
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={label}
@@ -29,7 +29,7 @@ const Day = memo(({ iso, label, edge, inside, past, onPick }: DayProps) => (
       <Text style={[s.body, edge && styles.edgeText, past && styles.past]}>{Number(iso.slice(8))}</Text>
     </View>
   </Pressable>
-));
+);
 
 export const Calendar = ({ today, checkIn, checkOut, onChange }: Props) => {
   const t = useT();

@@ -4,7 +4,7 @@ import { Tag } from "@/components/Chip";
 import { useT } from "@/prefs";
 import { colors } from "@/theme";
 
-const STATUS_KEYS: Record<BookingStatus, MessageKey> = {
+export const STATUS_KEYS: Record<BookingStatus, MessageKey> = {
   [BookingStatus.enum.confirmed]: "trip.statusConfirmed", [BookingStatus.enum.cancelled]: "trip.statusCancelled", [BookingStatus.enum.refunded]: "trip.statusRefunded",
 };
 

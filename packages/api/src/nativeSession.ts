@@ -20,11 +20,11 @@ export const mintSessionToken = async (origin: string, store: TokenStore, fetchF
   return token;
 };
 
-// Sessions live in API memory, so a saved token can outlive its session. Only a signed-in token proves it is alive; a guest loses nothing by getting a fresh one.
+// Sessions live in API memory, so a saved token can outlive its session; GET /api/session answers 401 only for a bearer token with no session.
 export const ensureSessionToken = async (origin: string, store: TokenStore, fetchFn: Fetch = fetch): Promise<string> => {
   const saved = await store.read();
   if (saved) {
-    const res = await fetchFn(`${origin}/api/profile`, { headers: { authorization: `Bearer ${saved}` }, credentials: "omit" }).catch(() => null);
+    const res = await fetchFn(`${origin}/api/session`, { headers: { authorization: `Bearer ${saved}` }, credentials: "omit" }).catch(() => null);
     if (!res || res.status !== UNAUTHORIZED) return saved;
   }
   return mintSessionToken(origin, store, fetchFn);

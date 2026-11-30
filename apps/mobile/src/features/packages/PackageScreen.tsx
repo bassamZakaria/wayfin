@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { searchActions, useTravelPackageQuery } from "@wayfin/api/native";
-import { addDays } from "@wayfin/core";
+import { addDays, PACKAGE_TRAVELLERS } from "@wayfin/core";
 import { BackButton } from "@/components/BackButton";
 import { Button } from "@/components/Button";
 import { TicketStub } from "@/components/Price";
@@ -14,7 +14,6 @@ import { useMobileDispatch } from "@/store";
 import { MIN_TOUCH, colors, radius, s, space } from "@/theme";
 import { localToday } from "../search/useStaySearch";
 
-const ADULTS = 2;
 const DAY_MS = 86_400_000;
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY_MS);
 
@@ -38,7 +37,7 @@ export const PackageScreen = ({ id }: { id: string }) => {
   const book = () => {
     dispatch(searchActions.setWhere({ id: p.destinationId, label: p.title }));
     dispatch(searchActions.setDates({ checkIn, checkOut: addDays(checkIn, p.nights) }));
-    dispatch(searchActions.setTravellers({ adults: ADULTS, children: 0, rooms: 1 }));
+    dispatch(searchActions.setTravellers(PACKAGE_TRAVELLERS));
     router.push({ pathname: "/checkout", params: { hotelId: p.hotelId, packageId: p.id } });
   };
 

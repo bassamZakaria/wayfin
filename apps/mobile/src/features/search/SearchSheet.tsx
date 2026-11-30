@@ -47,7 +47,7 @@ export const SearchSheet = ({ initialStep, exit }: { initialStep: SearchStep; ex
   const [step, setStep] = useState(initialStep);
   const [text, setText] = useState("");
   const typed = text.trim().length >= MIN_QUERY;
-  const { data: places = [], isFetching } = useBackendPlacesQuery({ q: text, locale }, { skip: !typed });
+  const { currentData: places = [], isFetching } = useBackendPlacesQuery({ q: text, locale }, { skip: !typed });
   const maxRooms = signedIn ? MAX_ROOMS : GUEST_MAX_ROOMS;
   const range = search.checkIn && search.checkOut ? { checkIn: search.checkIn, checkOut: search.checkOut } : null;
   const day = (iso: string) => fmt(iso, { month: "short", day: "numeric" });

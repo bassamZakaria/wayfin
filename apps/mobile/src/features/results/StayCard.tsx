@@ -5,7 +5,7 @@ import { staySaving } from "@wayfin/core";
 import type { StayOffer } from "@wayfin/types";
 import { Tag } from "@/components/Chip";
 import { RefundTag, TicketStub } from "@/components/Price";
-import { useT } from "@/prefs";
+import { useMoney, useT } from "@/prefs";
 import { colors, s, space } from "@/theme";
 
 export const Stars = ({ count }: { count: number }) => {
@@ -15,9 +15,17 @@ export const Stars = ({ count }: { count: number }) => {
 
 export const StayCard = memo(({ offer, member, onOpen }: { offer: StayOffer; member: boolean; onOpen: (hotelId: string) => void }) => {
   const t = useT();
-  const saving = staySaving(offer.best);
+  const money = useMoney();
+  const { best, hotel } = offer;
+  const saving = staySaving(best);
+  const price = best.memberTotal ?? (member ? best.publicTotal : undefined);
+  const priceText = price === undefined ? `${money(best.publicTotal)}, ${t("price.reveal")}` : money(price);
+  const label = [
+    hotel.name, t("hotel.stars", { count: hotel.stars }), best.roomName, t(best.refundable ? "price.refundable" : "price.nonRefundable"),
+    priceText, saving > 0 ? t("price.membersSave", { percent: saving }) : "",
+  ].filter(Boolean).join(", ");
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={offer.hotel.name} onPress={() => onOpen(offer.hotel.id)} style={s.card}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => onOpen(offer.hotel.id)} style={s.card}>
       <Image source={offer.hotel.images[0]} style={styles.image} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />
       {saving > 0 && <View style={styles.badge}><Tag label={t("price.membersSave", { percent: saving })} background={colors.accent} color={colors.surface} /></View>}
       <View style={styles.body}>

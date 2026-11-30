@@ -34,15 +34,16 @@ describe("ensureSessionToken", () => {
     expect(url).toBe("http://api/api/session/token");
     expect(init).toMatchObject({ method: "POST", body: "{}", headers: { "content-type": "application/json" } });
   });
-  it("keeps a signed-in token", async () => {
+  it("keeps a live token, guest or signed in, after checking the session", async () => {
     const store = memory("old");
-    const fetchFn = vi.fn(async () => json({ uid: "u1" }));
+    const fetchFn = vi.fn(async (_url: string, _init: RequestInit) => json({ plan: "free" }));
     expect(await ensureSessionToken("http://api", store, fetchFn)).toBe("old");
     expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(fetchFn.mock.calls[0]?.[0]).toBe("http://api/api/session");
   });
-  it("replaces a token the API no longer signs in", async () => {
+  it("replaces a token whose session the API no longer has", async () => {
     const store = memory("old");
-    const fetchFn = vi.fn(async (url: string) => (url.endsWith("/profile") ? json({ message: "Sign in first" }, 401) : json({ token: "new" })));
+    const fetchFn = vi.fn(async (url: string) => (url.endsWith("/session") ? json({ message: "Unknown session" }, 401) : json({ token: "new" })));
     expect(await ensureSessionToken("http://api", store, fetchFn)).toBe("new");
     expect(store.value).toBe("new");
   });

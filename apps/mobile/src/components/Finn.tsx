@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import { FINN_VIEWBOX, finnShapes } from "@wayfin/ui";
+import { FINN_VIEWBOX, FinnShapeKind, finnShapes } from "@wayfin/ui";
 import { colors, radius, s, space } from "@/theme";
 
 const SLEEPY_PUPIL = 4;
@@ -10,7 +10,7 @@ const FINN_RATIO = 96 / 120;
 export const Finn = ({ size = 56, sleepy = false }: { size?: number; sleepy?: boolean }) => (
   <Svg viewBox={FINN_VIEWBOX} width={size} height={size * FINN_RATIO} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     {finnShapes.map((sh, i) =>
-      sh.kind === "circle"
+      sh.kind === FinnShapeKind.Circle
         ? <Circle key={i} cx={sh.cx} cy={sh.cy} r={sh.r} fill={sleepy && i === SLEEPY_PUPIL ? "transparent" : sh.fill} />
         : <Path key={i} d={sh.d} fill={sh.fill} stroke={"stroke" in sh ? sh.stroke : undefined} strokeWidth={"strokeWidth" in sh ? sh.strokeWidth : undefined} strokeLinecap="round" />,
     )}

@@ -13,7 +13,7 @@ import { useAccount } from "@/features/account/useAccount";
 import { useFormatDate, useMoney, useT } from "@/prefs";
 import { MIN_TOUCH, colors, radius, s, space } from "@/theme";
 import { localToday } from "../search/useStaySearch";
-import { BookingStatusTag } from "./BookingStatusTag";
+import { BookingStatusTag, STATUS_KEYS } from "./BookingStatusTag";
 
 enum TripTab { Upcoming = "upcoming", Past = "past" }
 const TABS = [TripTab.Upcoming, TripTab.Past];
@@ -25,12 +25,15 @@ const TripCard = memo(({ booking, onOpen }: { booking: Booking; onOpen: (id: str
   const fmt = useFormatDate();
   const day = (iso: string) => fmt(iso, { day: "numeric", month: "short", year: "numeric" });
   const name = booking.hotelName ?? booking.hotelId;
+  const dates = t("search.range", { start: day(booking.checkIn), end: day(booking.checkOut), nights: nightsBetween(booking.checkIn, booking.checkOut) });
+  const number = `${t("trip.bookingNumber")}: ${booking.voucherCode}`;
+  const label = [name, dates, number, t(STATUS_KEYS[booking.status]), money(booking.total)].join(", ");
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={() => onOpen(booking.id)} style={[s.card, styles.card]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => onOpen(booking.id)} style={[s.card, styles.card]}>
       <View style={styles.flex}>
         <Text style={s.strong}>{name}</Text>
-        <Text style={s.muted}>{t("search.range", { start: day(booking.checkIn), end: day(booking.checkOut), nights: nightsBetween(booking.checkIn, booking.checkOut) })}</Text>
-        <Text style={s.muted}>{t("trip.bookingNumber")}: {booking.voucherCode}</Text>
+        <Text style={s.muted}>{dates}</Text>
+        <Text style={s.muted}>{number}</Text>
       </View>
       <View style={styles.end}>
         <BookingStatusTag status={booking.status} />
@@ -53,7 +56,12 @@ export const TripsScreen = () => {
   const t = useT();
   const { signedIn, ready } = useAccount();
   const [tab, setTab] = useState(TripTab.Upcoming);
-  const { data, isLoading, isError, refetch, isFetching } = useMyBookingsQuery(signedIn ? undefined : skipToken);
+  const { data, isLoading, isError, refetch } = useMyBookingsQuery(signedIn ? undefined : skipToken);
+  const [pulling, setPulling] = useState(false);
+  const pull = useCallback(() => {
+    setPulling(true);
+    void refetch().finally(() => setPulling(false));
+  }, [refetch]);
   const open = useCallback((id: string) => router.push({ pathname: "/booking/[id]", params: { id } }), []);
   const renderItem = useCallback<ListRenderItem<Booking>>(({ item }) => <TripCard booking={item} onOpen={open} />, [open]);
   const today = localToday();
@@ -77,8 +85,8 @@ export const TripsScreen = () => {
         renderItem={renderItem}
         contentContainerStyle={styles.list}
         ListEmptyComponent={<Text style={s.muted}>{t("trips.noneInTab")}</Text>}
-        refreshing={isFetching}
-        onRefresh={refetch}
+        refreshing={pulling}
+        onRefresh={pull}
       />
     </>
   );
