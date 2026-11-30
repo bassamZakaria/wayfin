@@ -1,6 +1,7 @@
 import { CurrencyCode, Locale, type Filters, type Hotel, type RateOffer, type StayOffer, type StaySearch, type TravelPackage, type Travellers } from "@wayfin/types";
 import { nightsBetween } from "./dates";
 import { savingPercent } from "./pricing";
+import { latinDigits } from "./money";
 
 export const priceOf = (rate: RateOffer): number => rate.memberTotal ?? rate.publicTotal;
 
@@ -67,7 +68,7 @@ export const forGuests = (o: StayOffer): StayOffer => {
 };
 
 export const formatIsoDate = (iso: string, locale: Locale, opts: Intl.DateTimeFormatOptions): string =>
-  new Intl.DateTimeFormat(localeTag(locale), { timeZone: "UTC", ...opts }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
+  latinDigits(new Intl.DateTimeFormat(localeTag(locale), { timeZone: "UTC", ...opts }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)));
 
 export const PACKAGE_TRAVELLERS: Travellers = { adults: 2, children: 0, rooms: 1 };
 

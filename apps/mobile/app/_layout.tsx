@@ -8,7 +8,7 @@ import { makeMobileStore } from "@/store";
 import { colors } from "@/theme";
 
 const store = makeMobileStore();
-const sheet = { presentation: "formSheet", sheetGrabberVisible: true } as const;
+const sheet = { presentation: "modal" } as const;
 
 export default function RootLayout() {
   const [prefs, setPrefs] = useState<Prefs | null>(null);
@@ -26,9 +26,9 @@ export default function RootLayout() {
           <StatusBar style="dark" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
             <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="search" options={{ ...sheet, sheetAllowedDetents: [0.92] }} />
-            <Stack.Screen name="filters" options={{ ...sheet, sheetAllowedDetents: [0.85] }} />
-            <Stack.Screen name="paywall" options={{ ...sheet, sheetAllowedDetents: [0.8] }} />
+            <Stack.Screen name="search" options={sheet} />
+            <Stack.Screen name="filters" options={sheet} />
+            <Stack.Screen name="paywall" options={sheet} />
             <Stack.Screen name="welcome" options={{ presentation: "modal" }} />
           </Stack>
         </SafeAreaProvider>

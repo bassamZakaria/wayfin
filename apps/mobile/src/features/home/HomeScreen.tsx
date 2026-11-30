@@ -56,8 +56,9 @@ export const HomeScreen = () => {
   const dispatch = useMobileDispatch();
   const { profile } = useAccount();
   const destinations = useDestinationViewsQuery(locale);
-  const { data: packages = [] } = useTravelPackagesQuery(locale);
-  const { data: promo } = usePromoQuery(locale);
+  const { data: packages = [], refetch: refetchPackages } = useTravelPackagesQuery(locale);
+  const { data: promo, refetch: refetchPromo } = usePromoQuery(locale);
+  const retry = () => { void destinations.refetch(); void refetchPackages(); void refetchPromo(); };
   const cardWidth = Math.round(width * CARD_WIDTH);
   const cta = t("home.explore");
   const openDestination = useCallback((d: DestinationView) => {
@@ -79,7 +80,7 @@ export const HomeScreen = () => {
           <Text style={s.h2} accessibilityRole="header">{t("home.trending")}</Text>
         </View>
         {destinations.isError ? (
-          <View style={s.pad}><ErrorRetry onRetry={destinations.refetch} /></View>
+          <View style={s.pad}><ErrorRetry onRetry={retry} /></View>
         ) : (
           <FlatList
             horizontal data={destinations.data ?? []} keyExtractor={keyOf} renderItem={renderDestination} showsHorizontalScrollIndicator={false}

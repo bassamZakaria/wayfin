@@ -4,6 +4,7 @@ import { formatIsoDate, formatMoney, localeTag } from "@wayfin/core";
 import { messages, translate, type MessageKey, type Values } from "@wayfin/i18n";
 import { CurrencyCode, Locale } from "@wayfin/types";
 import { StoreKey, readItem, writeItem } from "./storage";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 
 export type Prefs = { locale: Locale; onboarded: boolean };
 
@@ -17,11 +18,14 @@ export const loadPrefs = async (): Promise<Prefs> => {
 };
 
 // isRTL is read once at startup while forceRTL persists for the next launch, so always persist the choice and compare with the running layout.
+// Expo Go resets the RTL flag on every launch, so a restart never flips the layout there; only real builds can.
+const inExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
 export const needsDirectionRestart = (locale: Locale): boolean => {
   const rtl = locale === Locale.Ar;
   I18nManager.allowRTL(rtl);
   I18nManager.forceRTL(rtl);
-  return I18nManager.isRTL !== rtl;
+  return !inExpoGo && I18nManager.isRTL !== rtl;
 };
 
 export const askForRestart = (locale: Locale) => Alert.alert(translate(messages[locale], locale, "profile.restart"));

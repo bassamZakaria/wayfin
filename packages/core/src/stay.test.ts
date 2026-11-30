@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CurrencyCode, Locale, type HotelContent, type RateOffer, type StayOffer, type TravelPackage } from "@wayfin/types";
-import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving, monthGrid, forGuests, formatIsoDate, fitsPackage, PACKAGE_TRAVELLERS } from "./index";
+import { applyStayFilters, bestOffer, formatMoney, localeTag, priceOf, stayFromHotel, stayPriceBounds, staySaving, monthGrid, forGuests, formatIsoDate, fitsPackage, PACKAGE_TRAVELLERS, latinDigits } from "./index";
 
 const content = (id: string, stars = 4, name = `Hotel ${id}`): HotelContent => ({
   id, destinationId: "ist", name, stars, address: "x", about: "x", images: ["https://example.com/a.jpg"], amenities: [],
@@ -66,6 +66,9 @@ describe("locale money", () => {
     } finally {
       Intl.NumberFormat.prototype.formatToParts = original;
     }
+  });
+  it("turns Arabic-Indic digits into Latin ones", () => {
+    expect(latinDigits("٤٣٧٫٥ $ · ١٠ ديسمبر ٢٠٢٦")).toBe("437.5 $ · 10 ديسمبر 2026");
   });
   it("maps English to en-US", () => {
     expect(localeTag(Locale.En)).toBe("en-US");
