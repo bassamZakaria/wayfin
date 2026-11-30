@@ -1,7 +1,7 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import { useDispatch, useSelector, type TypedUseSelectorHook } from "react-redux";
-import { backendApi } from "./backendApi";
+import { backendApi, type BackendExtra } from "./backendApi";
 import { searchSlice, sessionSlice } from "./slices";
 
 const rootReducer = combineReducers({
@@ -12,14 +12,10 @@ const rootReducer = combineReducers({
 
 export type RootState = ReturnType<typeof rootReducer>;
 
-export type StoreOptions = { apiBaseUrl?: string; preloadedState?: Partial<RootState> };
-
-export const makeStore = ({ apiBaseUrl, preloadedState }: StoreOptions = {}) => {
+export const makeStore = (extra: BackendExtra = {}) => {
   const store = configureStore({
     reducer: rootReducer,
-    preloadedState,
-    middleware: (gdm) =>
-      gdm({ thunk: { extraArgument: { apiBaseUrl } } }).concat(backendApi.middleware),
+    middleware: (gdm) => gdm({ thunk: { extraArgument: extra } }).concat(backendApi.middleware),
   });
   setupListeners(store.dispatch);
   return store;

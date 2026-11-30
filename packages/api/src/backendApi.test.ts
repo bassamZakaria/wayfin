@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Locale } from "@wayfin/types";
+import { ApiErrorCode, Locale } from "@wayfin/types";
 import { backendApi, makeStore } from "./index";
 
+const status401 = (body: unknown) => new Response(JSON.stringify(body), { status: 401, headers: { "content-type": "application/json" } });
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
 
 describe("backendApi", () => {
@@ -44,5 +45,41 @@ describe("backendApi", () => {
     const store = makeStore({ apiBaseUrl: "http://localhost" });
     const res = await store.dispatch(backendApi.endpoints.plans.initiate(Locale.En));
     expect(res.error).toMatchObject({ status: 502, data: { code: "2001" } });
+  });
+
+  it("renews an unknown session token once and retries the request with the new one", async () => {
+    let token = "dead";
+    const sent: (string | null)[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (req: Request) => {
+      sent.push(req.headers.get("authorization"));
+      return status401({ message: "Unknown session", code: ApiErrorCode.SessionUnknown });
+    }));
+    const renewToken = vi.fn(async () => { token = "fresh"; });
+    const store = makeStore({ apiBaseUrl: "http://localhost", getToken: async () => token, renewToken });
+    const res = await store.dispatch(backendApi.endpoints.plans.initiate(Locale.En));
+    expect(renewToken).toHaveBeenCalledTimes(1);
+    expect(sent).toEqual(["Bearer dead", "Bearer fresh"]);
+    expect(res.error).toMatchObject({ status: 401 });
+  });
+
+  it("does not renew the token on a plain 401", async () => {
+    const fetchMock = vi.fn(async () => status401({ message: "Sign in first" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const renewToken = vi.fn(async () => undefined);
+    const store = makeStore({ apiBaseUrl: "http://localhost", getToken: async () => "live", renewToken });
+    await store.dispatch(backendApi.endpoints.myBookings.initiate());
+    expect(renewToken).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("renews the token before it clears the cache on sign-out", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 204 })));
+    let cachedAtRenewal: unknown;
+    const store = makeStore({ apiBaseUrl: "http://localhost", getToken: async () => "live", renewToken: async () => { cachedAtRenewal = read(); } });
+    const read = () => backendApi.endpoints.profile.select()(store.getState()).data;
+    await store.dispatch(backendApi.util.upsertQueryEntries([{ endpointName: "profile", arg: undefined, value: null }]));
+    await store.dispatch(backendApi.endpoints.signOut.initiate());
+    await vi.waitFor(() => expect(read()).toBeUndefined());
+    expect(cachedAtRenewal).toBeNull();
   });
 });

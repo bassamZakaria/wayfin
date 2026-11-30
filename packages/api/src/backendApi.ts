@@ -1,16 +1,23 @@
 import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError, type FetchBaseQueryMeta } from "@reduxjs/toolkit/query/react";
 import {
-  Plan, type Booking, type CreateBooking, type DestinationView, type HotelContent, type Locale, type OnboardingContent, type PlanView, type PrebookResult,
+  ApiError, ApiErrorCode, Plan, type Booking, type CreateBooking, type DestinationView, type HotelContent, type Locale, type OnboardingContent, type PlanView, type PrebookResult,
   type ProfileUpdate, type Promo, type SignIn, type StayOffer, type StaySearch, type TravelPackage, type UserProfile,
 } from "@wayfin/types";
 import type { Place } from "@wayfin/types";
 
-export type BackendExtra = { apiBaseUrl?: string; getToken?: () => Promise<string | undefined> };
+export type BackendExtra = { apiBaseUrl?: string; getToken?: () => Promise<string | undefined>; renewToken?: () => Promise<unknown> };
+
+const UNAUTHORIZED = 401;
+
+type Result = Awaited<ReturnType<ReturnType<typeof fetchBaseQuery>>>;
+
+const sessionUnknown = ({ error, data, meta }: Result): boolean =>
+  meta?.response?.status === UNAUTHORIZED && ApiError.safeParse(error && "data" in error ? error.data : data).data?.code === ApiErrorCode.SessionUnknown;
 
 // Native clients authenticate with a bearer token instead of the wf_sid cookie, so they must not send or store cookies.
-const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, object, FetchBaseQueryMeta> = (args, api, extra) => {
-  const { apiBaseUrl = "", getToken } = api.extra as BackendExtra;
-  return fetchBaseQuery({
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, object, FetchBaseQueryMeta> = async (args, api, extra) => {
+  const { apiBaseUrl = "", getToken, renewToken } = api.extra as BackendExtra;
+  const send = async () => fetchBaseQuery({
     baseUrl: apiBaseUrl,
     credentials: getToken ? "omit" : "include",
     prepareHeaders: async (headers) => {
@@ -19,16 +26,17 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, o
       return headers;
     },
   })(args, api, extra);
+  const first = await send();
+  if (!renewToken || !sessionUnknown(first)) return first;
+  return renewToken().then(send, () => first);
 };
 
 export const MEMBER_SESSION_KEY = "member-session";
 
 export enum BackendTag { Stay = "Stay", Session = "Session", Booking = "Booking", Profile = "Profile" }
 
-const UNAUTHORIZED = 401;
-
 // A failed request reaches the caller through the mutation result; RTK rethrows an uncaught queryFulfilled as an unhandled rejection.
-const afterSuccess = <T>(queryFulfilled: Promise<{ data: T }>, run: (data: T) => void): Promise<void> =>
+const afterSuccess = <T>(queryFulfilled: Promise<{ data: T }>, run: (data: T) => void | Promise<void>): Promise<void> =>
   queryFulfilled.then(({ data }) => run(data), () => undefined);
 
 export const backendApi = createApi({
@@ -79,7 +87,11 @@ export const backendApi = createApi({
     }),
     signOut: b.mutation<void, void>({
       query: () => ({ url: "/api/session/sign-out", method: "POST", body: {} }),
-      onQueryStarted: (_input, { dispatch, queryFulfilled }) => afterSuccess(queryFulfilled, () => { dispatch(backendApi.util.resetApiState()); }),
+      onQueryStarted: (_input, { dispatch, queryFulfilled, extra }) =>
+        afterSuccess(queryFulfilled, async () => {
+          await (extra as BackendExtra).renewToken?.().catch(() => undefined);
+          dispatch(backendApi.util.resetApiState());
+        }),
     }),
     myBookings: b.query<Booking[], void>({ query: () => "/api/bookings", providesTags: [BackendTag.Booking] }),
     booking: b.query<Booking, string>({ query: (id) => `/api/bookings/${encodeURIComponent(id)}`, providesTags: [BackendTag.Booking] }),

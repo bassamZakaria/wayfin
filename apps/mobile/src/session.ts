@@ -15,4 +15,7 @@ const remember = (attempt: Promise<string>): Promise<string> => {
 export const getToken = (): Promise<string | undefined> =>
   (pending ?? remember(ensureSessionToken(API_ORIGIN, store))).catch(() => undefined);
 
-export const renewToken = (): Promise<string> => remember(mintSessionToken(API_ORIGIN, store));
+let renewing: Promise<string> | undefined;
+
+export const renewToken = (): Promise<string> =>
+  (renewing ??= remember(mintSessionToken(API_ORIGIN, store)).finally(() => { renewing = undefined; }));
