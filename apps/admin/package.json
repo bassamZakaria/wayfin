@@ -8,17 +8,15 @@
     "build": "next build",
     "start": "next start --port 3001",
     "typecheck": "tsc --noEmit",
-    "seed": "node --experimental-strip-types scripts/seed-firestore.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@wayfin/api": "workspace:*",
     "@wayfin/auth": "workspace:*",
     "@wayfin/core": "workspace:*",
-    "@wayfin/seed": "workspace:*",
     "@wayfin/types": "workspace:*",
     "@wayfin/ui": "workspace:*",
     "@reduxjs/toolkit": "^2.15.0",
-    "firebase": "^13.4.0",
     "next": "^16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -29,6 +27,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "vitest": "^5.1.2"
   }
 }

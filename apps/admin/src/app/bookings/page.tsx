@@ -1,26 +1,62 @@
 "use client";
 
-import { useBookingsQuery, useUpdateBookingStatusMutation } from "@wayfin/api";
+import { useState } from "react";
+import { useAdminBookingsQuery, useAdminSetBookingStatusMutation } from "@wayfin/api";
 import { formatMoney, formatStayRange } from "@wayfin/core";
-import type { Booking } from "@wayfin/types";
+import { BookingStatus, type Booking } from "@wayfin/types";
+import { QueryState } from "@/components/QueryState";
+import { errorMessage } from "@/lib/errorMessage";
+
+const STATUS_LABEL: Record<BookingStatus, string> = {
+  [BookingStatus.enum.confirmed]: "Confirmed",
+  [BookingStatus.enum.cancelled]: "Cancelled",
+  [BookingStatus.enum.refunded]: "Refunded",
+};
 
 export default function Bookings() {
-  const { data = [], isLoading } = useBookingsQuery(undefined);
-  const [update] = useUpdateBookingStatusMutation();
+  const { data = [], isLoading, error, refetch } = useAdminBookingsQuery();
+  const [update] = useAdminSetBookingStatusMutation();
+  const [pendingId, setPendingId] = useState<string>();
+  const [failure, setFailure] = useState<string>();
+
+  const onChange = async (b: Booking, value: string) => {
+    const status = BookingStatus.safeParse(value);
+    if (pendingId || !status.success) return;
+    setPendingId(b.id);
+    setFailure(undefined);
+    try {
+      await update({ id: b.id, status: status.data }).unwrap();
+    } catch (e) {
+      setFailure(`${b.voucherCode}: ${errorMessage(e)}`);
+    } finally {
+      setPendingId(undefined);
+    }
+  };
+
   return (
     <>
       <h1 className="mb-6 text-2xl font-semibold">Bookings</h1>
-      {isLoading ? <p>Loading…</p> : data.length === 0 ? <p className="text-ink-muted">No bookings yet. In mock mode, bookings made in the web app live in that browser tab only; connect Firebase to share them.</p> : (
+      {failure && <p role="alert" className="mb-4 rounded-xl bg-danger-soft p-3 text-sm text-danger-ink">Status not changed. {failure}</p>}
+      <QueryState isLoading={isLoading} error={error} onRetry={refetch} isEmpty={data.length === 0} empty="No bookings yet.">
         <table className="w-full rounded-2xl bg-surface text-left text-sm shadow-sm">
-          <thead className="bg-canvas text-xs uppercase text-ink-muted"><tr><th className="p-3">Voucher</th><th>Hotel</th><th>Stay</th><th>Total</th><th>Status</th></tr></thead>
-          <tbody className="divide-y divide-line">{data.map((b) => (
-            <tr key={b.id}>
-              <td className="p-3 font-mono">{b.voucherCode}</td><td>{b.hotelId}</td><td>{formatStayRange(b.checkIn, b.checkOut)}</td><td>{formatMoney(b.total)}</td>
-              <td><select aria-label={`Status for ${b.voucherCode}`} value={b.status} onChange={(e) => update({ id: b.id, status: e.target.value as Booking["status"] })} className="rounded border border-line px-2 py-1">
-                <option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option><option value="refunded">Refunded</option></select></td>
-            </tr>))}</tbody>
+          <thead className="bg-canvas text-xs uppercase text-ink-muted"><tr><th className="p-3">Voucher</th><th>Hotel</th><th>Guest</th><th>Stay</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody className="divide-y divide-line">{data.map((b) => {
+            const pending = pendingId === b.id;
+            return (
+              <tr key={b.id} aria-busy={pending}>
+                <td className="p-3 font-mono">{b.voucherCode}</td><td>{b.hotelName ?? b.hotelId}</td><td>{b.leadGuest}</td>
+                <td>{formatStayRange(b.checkIn, b.checkOut)}</td><td>{formatMoney(b.total)}</td>
+                <td className="py-2">
+                  <select aria-label={`Status for ${b.voucherCode}`} value={b.status} disabled={pending} onChange={(e) => void onChange(b, e.target.value)} className="rounded border border-line px-2 py-1 disabled:opacity-50">
+                    {BookingStatus.options.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+                  </select>
+                  {pending && <span role="status" className="ms-2 text-xs text-ink-muted">Saving…</span>}
+                </td>
+              </tr>
+            );
+          })}</tbody>
         </table>
-      )}
+      </QueryState>
     </>
   );
 }

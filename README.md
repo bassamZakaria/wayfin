@@ -23,7 +23,7 @@ No keys needed: without Firebase env vars everything runs on **mock data + mock 
 apps/
   api/      NestJS 11 API (@wayfin/api-server): supplier, content, sessions, bookings, profile, /api/admin/*
   web/      Next.js 16 App Router + MUI 9: Arabic (RTL, default) + English, SSG listings, Playwright e2e
-  admin/    Next.js back office: dashboard, hotels + rates, bookings
+  admin/    Next.js back office: dashboard, hotels + rates, bookings, members, packages (calls /api/admin/* through a server-side proxy that adds ADMIN_API_KEY)
   mobile/   Expo SDK 58 + Expo Router: tabs, form-sheet search, paywall
 packages/
   types/    zod schemas + TS types (Hotel, Room, Booking, Filters…)
@@ -83,14 +83,13 @@ the lowest-common-denominator UI. React Native Web is the option if a screen eve
 
 **Web and admin: Vercel (Hobby).** Import the repo twice, once per app:
 - Root directory `apps/web` (or `apps/admin`), framework Next.js. Vercel detects pnpm + Turborepo.
-- Env vars (optional): `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_SUPPORT_WHATSAPP`.
+- Env vars (optional): `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_SUPPORT_WHATSAPP`. Admin needs `API_ORIGIN` and a server-only `ADMIN_API_KEY` matching the API's.
 
 **Backend: Firebase (Spark, free).**
 1. Create a project, enable Auth (Email/Password, Google, Anonymous) and Firestore.
 2. Copy web config into `apps/*/.env.local` (see `.env.example`).
 3. `firebase deploy --only firestore:rules`
-4. `pnpm --filter @wayfin/admin seed`
-5. Make yourself admin: set custom claim `admin: true` (Firebase Admin SDK or a one-off Cloud Function).
+4. Make yourself admin: set custom claim `admin: true` (Firebase Admin SDK or a one-off Cloud Function).
 
 **Mobile: Expo.** `npx expo start` + Expo Go for demos; `eas build --profile preview` for installable builds (free tier).
 

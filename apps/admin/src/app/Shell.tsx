@@ -4,15 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { makeStore, type AppStore } from "@wayfin/api";
-import type { AuthUser } from "@wayfin/auth";
-import { backendMode, getAuthClient, getDataSource } from "@/lib/backend";
+import { makeAdminStore, type AdminStore } from "@wayfin/api";
+import { createMockAuthClient, type AuthClient, type AuthUser } from "@wayfin/auth";
 
-const NAV = [["/", "Dashboard"], ["/hotels", "Hotels"], ["/bookings", "Bookings"]] as const;
+const NAV = [["/", "Dashboard"], ["/hotels", "Hotels"], ["/bookings", "Bookings"], ["/members", "Members"], ["/packages", "Packages"]] as const;
+
+let auth: AuthClient | undefined;
+const getAuthClient = () => (auth ??= createMockAuthClient({ admin: true }));
 
 export const Shell = ({ children }: { children: ReactNode }) => {
-  const store = useRef<AppStore | null>(null);
-  store.current ??= makeStore(getDataSource());
+  const store = useRef<AdminStore | null>(null);
+  store.current ??= makeAdminStore();
   const path = usePathname();
   const client = getAuthClient();
   const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
@@ -28,7 +30,7 @@ export const Shell = ({ children }: { children: ReactNode }) => {
       <input aria-label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full rounded-xl border border-line px-3 py-2" />
       <input aria-label="Password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className="w-full rounded-xl border border-line px-3 py-2" />
       <button className="w-full rounded-full bg-brand py-2 font-semibold text-white">Sign in</button>
-      {backendMode === "mock" && <p className="text-xs text-ink-muted">Mock mode: any email signs you in as admin.</p>}
+      <p className="text-xs text-ink-muted">Mock sign-in: any email signs you in as admin.</p>
     </form>
   );
 
@@ -43,7 +45,6 @@ export const Shell = ({ children }: { children: ReactNode }) => {
           })}</ul></nav>
           <div className="mt-auto pt-8">
             <button onClick={() => client.signOut()} className="text-sm text-ink-muted underline">Sign out</button>
-            <p className="mt-2 text-xs text-ink-muted">Backend: {backendMode}</p>
           </div>
         </aside>
         <main className="flex-1 p-8">{children}</main>
