@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ApiErrorCode, Plan } from "@wayfin/types";
 import { createTestApp, search, type TestApp } from "./app";
 
 let t: TestApp;
@@ -68,10 +69,33 @@ describe("/api/session", () => {
   });
   it("answers 401 to an unknown bearer token instead of opening a cookie session", async () => {
     const auth = { authorization: "Bearer gone-after-a-restart" };
-    expect((await t.http().get("/api/session").set(auth).expect(401)).body).toEqual({ message: "Unknown session" });
+    expect((await t.http().get("/api/session").set(auth).expect(401)).body).toEqual({ message: "Unknown session", code: ApiErrorCode.SessionUnknown });
+    expect((await t.http().get("/api/content/plans").set(auth).expect(401)).body.code).toBe(ApiErrorCode.SessionUnknown);
     const res = await t.http().post("/api/session").set(auth).send({ plan: "annual" }).expect(401);
     expect(res.headers["set-cookie"]).toBeUndefined();
     await t.http().post("/api/session/sign-in").set(auth).send({ email: "ghost@example.com" }).expect(401);
+  });
+  it("never hands one member's plan to another who signs in on the same session", async () => {
+    const shared = await signedIn("plan-a@example.com", Plan.enum.annual);
+    expect((await shared.post("/api/session/sign-in").send({ email: "plan-b@example.com" }).expect(200)).body.plan).toBe(Plan.enum.free);
+    expect((await shared.get("/api/session")).body).toEqual({ plan: Plan.enum.free });
+  });
+  it("keeps a member's paid plan over a guest plan they sign in from", async () => {
+    await signedIn("plan-keep@example.com", Plan.enum.annual);
+    const guest = t.agent();
+    await guest.post("/api/session").send({ plan: Plan.enum.monthly }).expect(204);
+    expect((await guest.post("/api/session/sign-in").send({ email: "plan-keep@example.com" }).expect(200)).body.plan).toBe(Plan.enum.annual);
+    expect((await guest.get("/api/session")).body).toEqual({ plan: Plan.enum.annual });
+  });
+  it("downgrades every signed-in session of a member who cancels", async () => {
+    const web = await signedIn("plan-cancel@example.com", Plan.enum.annual);
+    const { token } = (await t.http().post("/api/session/token").send({}).expect(200)).body;
+    const auth = { authorization: `Bearer ${token}` };
+    await t.http().post("/api/session/sign-in").set(auth).send({ email: "plan-cancel@example.com" }).expect(200);
+    expect((await t.http().get("/api/session").set(auth)).body).toEqual({ plan: Plan.enum.annual });
+    await web.post("/api/session").send({ plan: Plan.enum.free }).expect(204);
+    expect((await t.http().get("/api/session").set(auth)).body).toEqual({ plan: Plan.enum.free });
+    await t.http().post("/api/prebook").set(auth).send({ offerId: "x" }).expect(403);
   });
   it("tells a live guest token apart from an unknown one", async () => {
     const { token } = (await t.http().post("/api/session/token").send({}).expect(200)).body;

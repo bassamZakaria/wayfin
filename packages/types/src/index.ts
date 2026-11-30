@@ -209,6 +209,7 @@ export enum PlaceKind { City = "city", Hotel = "hotel" }
 export type Place = { id: string; kind: PlaceKind; label: string; sublabel: string; countryCode: string; destinationId: string };
 
 export enum SupplierErrorCode { OfferExpired = "offer-expired", BadResponse = "bad-response", Unavailable = "unavailable" }
+export enum ApiErrorCode { SessionUnknown = "session-unknown" }
 export const ApiError = z.object({ message: z.string(), code: z.string().optional() });
 
 export enum PersonaId { Explorer = "explorer", Regular = "regular", Occasional = "occasional" }
