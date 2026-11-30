@@ -62,6 +62,22 @@ describe("backendApi", () => {
     expect(res.error).toMatchObject({ status: 401 });
   });
 
+  it("retries without renewing when another request already renewed the token", async () => {
+    let token = "dead";
+    const sent: (string | null)[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (req: Request) => {
+      sent.push(req.headers.get("authorization"));
+      if (sent.length === 1) token = "fresh";
+      return req.headers.get("authorization") === "Bearer dead" ? status401({ message: "Unknown session", code: ApiErrorCode.SessionUnknown }) : ok([]);
+    }));
+    const renewToken = vi.fn(async () => undefined);
+    const store = makeStore({ apiBaseUrl: "http://localhost", getToken: async () => token, renewToken });
+    const res = await store.dispatch(backendApi.endpoints.plans.initiate(Locale.En));
+    expect(renewToken).not.toHaveBeenCalled();
+    expect(sent).toEqual(["Bearer dead", "Bearer fresh"]);
+    expect(res.data).toEqual([]);
+  });
+
   it("does not renew the token on a plain 401", async () => {
     const fetchMock = vi.fn(async () => status401({ message: "Sign in first" }));
     vi.stubGlobal("fetch", fetchMock);

@@ -17,18 +17,20 @@ const sessionUnknown = ({ error, data, meta }: Result): boolean =>
 // Native clients authenticate with a bearer token instead of the wf_sid cookie, so they must not send or store cookies.
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, object, FetchBaseQueryMeta> = async (args, api, extra) => {
   const { apiBaseUrl = "", getToken, renewToken } = api.extra as BackendExtra;
+  let sent: string | undefined;
   const send = async () => fetchBaseQuery({
     baseUrl: apiBaseUrl,
     credentials: getToken ? "omit" : "include",
     prepareHeaders: async (headers) => {
-      const token = await getToken?.();
-      if (token) headers.set("authorization", `Bearer ${token}`);
+      sent = await getToken?.();
+      if (sent) headers.set("authorization", `Bearer ${sent}`);
       return headers;
     },
   })(args, api, extra);
   const first = await send();
   if (!renewToken || !sessionUnknown(first)) return first;
-  return renewToken().then(send, () => first);
+  const renewed = (await getToken?.()) !== sent ? Promise.resolve() : renewToken();
+  return renewed.then(send, () => first);
 };
 
 export const MEMBER_SESSION_KEY = "member-session";
